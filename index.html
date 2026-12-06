@@ -136,6 +136,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .tabs.intop .tab.homeb{padding:8px 20px!important}
 .tabs.intop .nb{color:var(--ink);background:#fff}
 @media (max-width:860px){.topL{align-items:stretch;margin:0;width:100%}.topL .tools,.tabs.intop{justify-content:flex-start}}
+/* ---- مقاسات مطابقة لـ Cavida (أيقونات وكروت أصغر) ---- */
+.tg{gap:8px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.tl{padding:7px 10px;border-radius:15px;border-top-width:5px}.ti{font-size:.9rem;padding:1px 6px;border-radius:9px}.tt{font-size:.82rem;gap:6px}.tv{margin:5px 0 2px}.tv b{font-size:1rem}.tp{font-size:.8rem}.tl .bar{height:4px}
+.bigt{padding:12px 18px;gap:12px;border-radius:18px}.bi{font-size:2rem;padding:2px 12px;border-radius:14px}.bigt small{font-size:.9rem}.bv b{font-size:1.8rem}
+.net{padding:9px 16px}.net b{font-size:1.3rem}
+.bx{padding:7px 11px}.bx b{font-size:1.05rem}.bx.big b{font-size:1.35rem}.sum div{padding:8px 12px}.sum b{font-size:1.1rem}
+.clk{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.85rem}
+.fdb{padding:10px 14px}.fdb .tv{margin:4px 0 0}
 /* ---- كشوف شركات التوصيل ---- */
 label.dlb{display:inline-flex;flex-direction:column;gap:2px;cursor:pointer;padding:9px 14px;border-radius:12px;border:2px solid var(--c);color:var(--c);background:#fff;min-width:150px}label.dlb:hover{background:var(--surface2)}label.dlb small{opacity:.75}.dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 </style>
@@ -249,6 +256,7 @@ const rYear=()=>[['الشهر','الإيرادات','الكاش','الشبكة',
 function xlAll(M){const L=[['قائمة الدخل',rInc()],['مقارنة الشهور',rAnaI()]];if(M)L.unshift(['المبيعات',rSales(M)],['الفواتير',rInv(M)]);return xlm('تقرير شامل',L)}
 const NAV=[['sales','تفاصيل المبيعات','📋','#1971c2'],['exp','المصروفات والفواتير','🧾','#087f5b'],['inc','قائمة الدخل','📑','#7a4f2e'],['ana','التحليل','📈','#a61e4d']];
 const OPSN=['sales','exp'];
+const clkTxt=()=>{try{return new Date().toLocaleString('ar-EG-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})}catch(e){return new Date().toLocaleString()}};
 let ana=null;
 const IN=(p,v,t)=>`<input data-b="${p}" type="${t||'number'}"${t?'':' step="any" inputmode="decimal"'} value="${t?esc(v):(has(v)?+(+v).toFixed(2):'')}">`;
 const TH=(t,c)=>`<th${c?` class="${c}"`:''}>${t}</th>`;
@@ -298,13 +306,18 @@ function chartCost(){
  return ccard(`⚖️ التكاليف التشغيلية مقابل الإيرادات — ${yr}`,`${scope()} · التكاليف التشغيلية = الرواتب + الإيجارات + المرافق + مصروفات شركات التوصيل`,L,[['إجمالي الإيرادات',money(R)],['التكاليف التشغيلية',money(O)],['نسبتها إلى الإيرادات',R?pct(O,R):'—'],['الفرق',money(R-O)]],(R>0||O>0)?barSVG(D,L,'group'):'<div class="emp">لا توجد بيانات في هذه السنة بعد.</div>');
 }
 function pgHome(){
- const m=CALC(br,yr,mi),R=m.rev;
+ const m=CALC(br,yr,mi),R=m.rev,P=x=>pct(x,R);
  const T=(ic,n,v,c)=>`<div class="tl" style="--c:${c}"><div class="tt"><span class="ti">${ic}</span><span class="tn">${n}</span></div><div class="tv">${V(money(v))}</div><div class="tp">${VI(pct(v,R))}<span class="tx">من إجمالي الإيرادات</span></div><div class="bar"><i style="width:${R>0?Math.max(0,Math.min(100,v/R*100)).toFixed(1):0}%"></i></div></div>`;
  const big=`<div class="bigt"><div class="bi">💰</div><div><small>إجمالي الإيرادات — ${AR[mi]} ${yr}</small><div class="bv">${V(money(R))}</div></div></div>`;
- const tiles=`<div class="tg">${T('💵','إيرادات الكاش (الفعلي)',m.cash,'#0b7285')}${T('💳','إيرادات الشبكة (الموازنة)',m.net,'#1971c2')}${[['jz','جاهز'],['hs','هنجرستيشن'],['kt','كيتا'],['nj','نينجا']].map(([k,n])=>T('🚚',n,m.dl[k],DL.find(x=>x[0]===k)[2])).join('')}</div>`;
- const fdBox=`<div class="card fdb"><b>🧾 فروقات فواتير</b> <span class="tx">رقم يدوي يُرحَّل إلى المصروفات غير الغذائية في قائمة الدخل</span>${br===ALL?`<div class="tv">${V(money(m.fd))}</div>`:`<div style="margin-top:8px">${IN('iv:op:fd',(mo(br,yr,mi).op||{}).fd)}</div>`}</div>`;
- const hint=R>0?'':`<div class="card"><p class="hint">لا توجد إيرادات لهذا الشهر بعد. أدخلها من صفحة <b>تفاصيل المبيعات</b>${br===ALL?' بعد اختيار فرع':''}.</p></div>`;
- return big+tiles+fdBox+hint+chartRev()+chartCost()+`<h3 style="color:#14121f;margin:14px 4px 6px">⚙️ الصفحات</h3><div class="gn">${NAVX().map(([g,t,i,c])=>`<button class="nav" data-go="${g}" style="--c:${c}"><span>${i}</span>${t}</button>`).join('')}</div>`;
+ const tiles=`<div class="tg">${T('💵','إيرادات الكاش (الفعلي)',m.cash,'#0b7285')}${T('💳','إيرادات الشبكة (الموازنة)',m.net,'#1971c2')}${DL.map(([k,n,c])=>T('🚚',n,m.dl[k],c)).join('')}</div>`;
+ const cm=m.expAll;
+ const costs=`<div class="pc"><div class="ph2"><span class="hi">🧮</span><div><small>مصروفات الشهر</small>${V(money(cm))}${VI(P(cm)+' من الإيرادات')}</div></div>${rl([['تكلفة المبيعات',m.costT,'#7048e8','🧾'],['المصروفات التشغيلية',m.opT,'#e8590c','🏢'],['المصروفات النثرية',m.nf,'#c2255c','🧩']],R)}</div>`;
+ const ni=`<div class="net" style="--c:${m.ni0<0?'#c92a2a':'#087f5b'};--c2:${m.ni0<0?'#e8590c':'#2f9e44'}"><div><small>📑 صافي الدخل</small>${V(money(m.ni0))}</div>${VI(P(m.ni0)+' من الإيرادات')}</div>`;
+ const D=yearSeries().filter(d=>d.rev>0),hi=D.length?D.reduce((b,d)=>d.rev>b.rev?d:b):null,lo=D.length?D.reduce((b,d)=>d.rev<b.rev?d:b):null;
+ const rank=`<div class="g2">${bx('أعلى شهر إيراداً — '+yr,hi?hi.n+' · '+money(hi.rev):'—',undefined,'#087f5b','🏆')}${bx('أقل شهر إيراداً — '+yr,lo&&D.length>1?lo.n+' · '+money(lo.rev):'—',undefined,'#c92a2a','📉')}</div>`;
+ const fdBox=`<div class="card fdb"><b>🧾 فروقات فواتير</b> <span class="tx">رقم يدوي يُرحَّل إلى المصروفات النثرية في قائمة الدخل</span>${br===ALL?`<div class="tv">${V(money(m.fd))}</div>`:`<div style="margin-top:6px">${IN('iv:op:fd',(mo(br,yr,mi).op||{}).fd)}</div>`}</div>`;
+ const hint=R>0?'':`<div class="card"><p class="hint">لا توجد إيرادات لهذا الشهر بعد. أدخلها من <b>تفاصيل المبيعات</b>${br===ALL?' بعد اختيار فرع':''}.</p></div>`;
+ return big+tiles+hint+`<div class="hgrid">${costs}</div>${ni}${rank}${fdBox}`;
 }
 function pgSales(){
  if(br===ALL)return ph('📋 جدول تفاصيل المبيعات')+needBr();
@@ -496,7 +509,7 @@ function build(){
  if(SBON){if(RECOV)return recUI();if(loading)return`<div class="card"><p>⏳ جارٍ التحميل…</p></div>`;if(!ME)return loginUI();if(!ME.role)return pendingUI();if(!S.branches.length)return`<div class="card"><p>لا توجد فروع مرتبطة بحسابك. تواصل مع المدير.</p>${HDR()}</div>`}
  const rv=i=>CALC(br,yr,i).rev;
  const sn=L=>L.map(([g,t,ic,c])=>`<button class="sn${pg===g?' on':''}" style="--c:${c}" data-go="${g}"><span>${ic}</span>${t}</button>`).join('');
- return`<header class="top"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="topL"><div class="tools"><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تصدير Excel</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div><nav class="tabs intop">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav></div></header>
+ return`<header class="top"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="topL"><div class="tools"><span class="btn clk" id="clk">🕒 ${clkTxt()}</span><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تصدير Excel</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div><nav class="tabs intop">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav></div></header>
  <div class="lay"><aside class="side"><button class="homebig${pg==='home'?' on':''}" data-go="home">🏠 الرئيسية</button><h3 class="mh mh1">🛠 القوائم التشغيلية</h3><div class="sg">${sn(NAVX().filter(x=>OPSN.includes(x[0])))}</div><h3>📅 الشهور</h3><div class="sg sm">${AR.map((n,i)=>`<button class="mb${i===mi?' on':''}" style="--h:${i*30}" data-mo="${i}"><span>${n}</span><small>${V(rv(i)>0?kf(rv(i)):'—')}</small></button>`).join('')}</div></aside><main>${PAGES[pg]()}<p class="note">${esc(msg)||(SBON?'البيانات محفوظة على السيرفر وتظهر لكل مستخدم حسب صلاحيته.':'البيانات تُحفظ في هذا المتصفح فقط.')}</p>${diagTxt?`<pre class="alert" style="white-space:pre-wrap">${esc(diagTxt)}</pre>`:''}</main><aside class="side side2"><h3 class="mh mh2">📊 قوائم التحليل</h3><div class="sg">${sn(NAVX().filter(x=>!OPSN.includes(x[0])))}</div></aside></div>`;
 }
 const app=$('#root');
@@ -992,6 +1005,7 @@ function pgLog(){
 }
 
 boot();
+setInterval(()=>{const e=document.getElementById('clk');if(e)e.textContent='🕒 '+clkTxt()},1000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
