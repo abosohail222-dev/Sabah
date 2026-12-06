@@ -149,6 +149,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #savebar .serr{flex-basis:100%;text-align:center;color:#c92a2a;background:#fff5f5;border-radius:10px;padding:6px 10px;font-size:.95rem}
 #savebar .sv{background:linear-gradient(135deg,#2f9e44,#087f5b);color:#fff;border:0;border-radius:12px;padding:10px 22px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
 #savebar .ud{background:#fff;color:#c92a2a;border:2px solid #c92a2a;border-radius:12px;padding:8px 16px;font:inherit;font-weight:800;cursor:pointer}
+.scanp{padding:10px 14px;border:3px dashed #c2255c;background:#fff0f6;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-weight:800}
 /* ---- كشوف شركات التوصيل ---- */
 label.dlb{display:inline-flex;flex-direction:column;gap:2px;cursor:pointer;padding:9px 14px;border-radius:12px;border:2px solid var(--c);color:var(--c);background:#fff;min-width:150px}label.dlb:hover{background:var(--surface2)}label.dlb small{opacity:.75}.dlg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 </style>
@@ -225,7 +226,7 @@ function calc1(b,y,m){
  r.sk=has(M.sk)?+M.sk:0;r.sb=has(M.sb)?+M.sb:0;r.hs=(has(M.sk)||has(M.sb))?1:0;
  M.inv.forEach(v=>{r.ex[(v.t==='food'?'f':'p')+(v.hi?'i':'n')]+=invAmt(v)});
  r.exT=r.ex.fi+r.ex.fn+r.ex.pi+r.ex.pn;
- r.cost={bean:0,kit:0,wh:0};r.costT=r.ex.fi+r.ex.fn;const OP=M.op||{},DX=M.dx||{};r.opSal=num(OP.sal);r.opRent=num(OP.rent);r.opUtil=num(OP.util);r.dx={};DL.forEach(([k])=>{r.dx[k]=num(DX[k])});r.opDel=DL.reduce((a,[k])=>a+r.dx[k],0);r.opT=r.opSal+r.opRent+r.opUtil+r.opDel;r.fd=num(OP.fd);r.nf=r.ex.pi+r.ex.pn+r.fd;r.sal=r.opSal;r.ops=r.opT-r.opSal;r.oe=0;r.oi=0;r.dep=0;r.expAll=r.costT+r.opT+r.nf;r.ni0=r.rev-r.expAll;r.ni=r.ni0;
+ r.cost={bean:0,kit:0,wh:0};r.costT=r.ex.fi+r.ex.fn;const OP=M.op||{},DX=M.dx||{};r.opSal=num(OP.sal);r.opRent=num(OP.rent);r.opUtil=num(OP.util);r.dx={};DL.forEach(([k])=>{r.dx[k]=num(DX[k])});r.opDel=DL.reduce((a,[k])=>a+r.dx[k],0);r.opT=r.opSal+r.opRent+r.opUtil+r.opDel;r.fd=0;r.nf=r.ex.pi+r.ex.pn;r.sal=r.opSal;r.ops=r.opT-r.opSal;r.oe=0;r.oi=0;r.dep=0;r.expAll=r.costT+r.opT+r.nf;r.ni0=r.rev-r.expAll;r.ni=r.ni0;
  return r;
 }
 function CALC(b,y,m){if(b!==ALL)return calc1(b,y,m);const o={};S.branches.forEach(x=>addInto(o,calc1(x,y,m)));return o}
@@ -322,9 +323,8 @@ function pgHome(){
  const ni=`<div class="net" style="--c:${m.ni0<0?'#c92a2a':'#087f5b'};--c2:${m.ni0<0?'#e8590c':'#2f9e44'}"><div><small>📑 صافي الدخل</small>${V(money(m.ni0))}</div>${VI(P(m.ni0)+' من الإيرادات')}</div>`;
  const D=yearSeries().filter(d=>d.rev>0),hi=D.length?D.reduce((b,d)=>d.rev>b.rev?d:b):null,lo=D.length?D.reduce((b,d)=>d.rev<b.rev?d:b):null;
  const rank=`<div class="g2">${bx('أعلى شهر إيراداً — '+yr,hi?hi.n+' · '+money(hi.rev):'—',undefined,'#087f5b','🏆')}${bx('أقل شهر إيراداً — '+yr,lo&&D.length>1?lo.n+' · '+money(lo.rev):'—',undefined,'#c92a2a','📉')}</div>`;
- const fdBox=`<div class="card fdb"><b>🧾 فروقات فواتير</b> <span class="tx">رقم يدوي يُرحَّل إلى المصروفات النثرية في قائمة الدخل</span>${br===ALL?`<div class="tv">${V(money(m.fd))}</div>`:`<div style="margin-top:6px">${IN('iv:op:fd',(mo(br,yr,mi).op||{}).fd)}</div>`}</div>`;
  const hint=R>0?'':`<div class="card"><p class="hint">لا توجد إيرادات لهذا الشهر بعد. أدخلها من <b>تفاصيل المبيعات</b>${br===ALL?' بعد اختيار فرع':''}.</p></div>`;
- return big+tiles+hint+`<div class="hgrid">${costs}</div>${ni}${rank}${fdBox}`;
+ return big+tiles+hint+`<div class="hgrid">${costs}</div>${ni}${rank}`;
 }
 function pgSales(){
  if(br===ALL)return ph('📋 جدول تفاصيل المبيعات')+needBr();
@@ -343,9 +343,9 @@ const chk=v=>{if(!v.hi)return'';if(v.inc)return'⚠ قد تكون ممتدة ع�
 function pgExp(){
  if(br===ALL)return ph('🧾 المصروفات والفواتير')+needBr();
  const M=mo(br,yr,mi),m=calc1(br,yr,mi),sel=(i,f,a)=>`<select data-b="v:${i}:${f}">${a.map(([v,t,on])=>`<option value="${v}"${on?' selected':''}>${t}</option>`).join('')}</select>`;
- const rows=M.inv.map((v,i)=>`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:no`,v.no,'text')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${sel(i,'t',[['food','غذائية',v.t==='food'],['petty','نثرية',v.t==='petty']])}${v.cl?'<small>🤖 تصنيف تلقائي</small>':''}</td><td>${sel(i,'hi',[['1','بفاتورة',v.hi],['0','بدون فاتورة',!v.hi]])}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td>${IN(`v:${i}:tax`,v.tax)}</td><td>${V(fmt(num(v.tot)-num(v.tax)))}</td><td>${v.t==='food'?IN(`v:${i}:paid`,v.paid)+`<small>${VS(has(v.paid)?'':'فاضي = أصل الفاتورة')}</small>`:'—'}</td><td>${v.hi?(v._busy?'⏳ جارٍ قراءة الفاتورة… <b class="prog"></b><br><small class="step"></small>':(v.f?`<button class="back" data-act="view:${i}">📎 ${esc(v.fn||'عرض')}</button> `:'')+`<label class="ck">⬆ ${v.f?'استبدال':'رفع'} الفاتورة<input type="file" accept="application/pdf,image/*" data-att="${i}" hidden></label> ${VS(esc(chk(v)))}${v._err?`<div class="alert">${esc(v._err)}</div>`:''}`):'—'}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`).join('');
+ const rows=M.inv.map((v,i)=>`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:no`,v.no,'text')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${sel(i,'t',[['food','غذائية',v.t==='food'],['petty','نثرية',v.t==='petty']])}${v.cl?'<small>🤖 تصنيف تلقائي</small>':''}</td><td>${sel(i,'hi',[['1','بفاتورة',v.hi],['0','بدون فاتورة',!v.hi]])}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td>${IN(`v:${i}:tax`,v.tax)}</td><td>${V(fmt(num(v.tot)-num(v.tax)))}</td><td>${v.t==='food'?IN(`v:${i}:paid`,v.paid)+`<small>${VS(has(v.paid)?'':'فاضي = أصل الفاتورة')}</small>`:'—'}</td><td>${v.hi?(v._busy?'⏳ جارٍ قراءة الفاتورة… <b class="prog"></b><br><small class="step"></small>':(v.f?`<button class="back" data-act="view:${i}">📎 ${esc(v.fn||'عرض')}</button> `:'')+`<label class="ck">⬆ ${v.f?'استبدال':'رفع'} ملف<input type="file" accept="application/pdf,image/*" data-att="${i}" hidden></label> <label class="ck">📷 تصوير PDF<input type="file" accept="image/*" capture="environment" data-cam="${i}" hidden></label> ${VS(esc(chk(v)))}${v._err?`<div class="alert">${esc(v._err)}</div>`:''}`):'—'}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`).join('');
  const h=TH('التاريخ')+TH('رقم الفاتورة')+TH('اسم المورد')+TH('النوع')+TH('الفاتورة')+TH('أصل الفاتورة (بالضريبة)','a')+TH('الضريبة','d')+TH('المبلغ بدون الضريبة','b')+TH('المبلغ الفعلي','e')+TH('المرفق (يُقرأ تلقائياً)')+TH('');
- return ph(`🧾 المصروفات والفواتير: ${AR[mi]} ${yr}`,btn('addInv','＋ إضافة فاتورة')+' '+btn('xlInv','⬇ Excel')+' ')+`<div class="g4">${[['غذائية بفاتورة','fi'],['غذائية بدون فاتورة','fn'],['نثرية بفاتورة','pi'],['نثرية بدون فاتورة','pn']].map(([n,k])=>bx(n,money(m.ex[k]),undefined,k[0]==='f'?'#2f9e44':'#e8590c','🧾')).join('')}${bx('الإجمالي',money(m.exT),undefined,'#5f3dc4','💳')}</div><div class="card"><p class="hint">عند رفع فاتورة (PDF أو صورة) على سطر "بفاتورة" تُقرأ بواسطة Claude وتُعبّأ كل بيانات الفاتورة (التاريخ والرقم والمورد والإجمالي والضريبة). إذا احتوى الملف على أكثر من فاتورة يُنشأ سطر مستقل لكل فاتورة. راجع الأرقام قبل الاعتماد، وكلها قابلة للتعديل. في الفواتير الغذائية: «أصل الفاتورة» هو المكتوب في الفاتورة، و«المبلغ الفعلي» هو اللي اتدفع فعلاً وهو اللي بيترحّل لتكلفة المبيعات في قائمة الدخل؛ لو سبته فاضي بيتحسب أصل الفاتورة. <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p>${KEYUI()}${TB(h,rows||'<tr><td colspan="11">لا توجد فواتير.</td></tr>')}</div>`;
+ return ph(`🧾 المصروفات والفواتير: ${AR[mi]} ${yr}`,`<label class="pick">📷 تصوير فاتورة جديدة<input type="file" accept="image/*" capture="environment" data-camnew hidden></label> `+btn('addInv','＋ إضافة فاتورة')+' '+btn('xlInv','⬇ Excel')+' ')+scanPanel(M)+`<div class="g4">${[['غذائية بفاتورة','fi'],['غذائية بدون فاتورة','fn'],['نثرية بفاتورة','pi'],['نثرية بدون فاتورة','pn']].map(([n,k])=>bx(n,money(m.ex[k]),undefined,k[0]==='f'?'#2f9e44':'#e8590c','🧾')).join('')}${bx('الإجمالي',money(m.exT),undefined,'#5f3dc4','💳')}</div><div class="card"><p class="hint">عند رفع فاتورة (PDF أو صورة) على سطر "بفاتورة" تُقرأ بواسطة Claude وتُعبّأ كل بيانات الفاتورة (التاريخ والرقم والمورد والإجمالي والضريبة). إذا احتوى الملف على أكثر من فاتورة يُنشأ سطر مستقل لكل فاتورة. راجع الأرقام قبل الاعتماد، وكلها قابلة للتعديل. في الفواتير الغذائية: «أصل الفاتورة» هو المكتوب في الفاتورة، و«المبلغ الفعلي» هو اللي اتدفع فعلاً وهو اللي بيترحّل لتكلفة المبيعات في قائمة الدخل؛ لو سبته فاضي بيتحسب أصل الفاتورة. <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p>${KEYUI()}${TB(h,rows||'<tr><td colspan="11">لا توجد فواتير.</td></tr>')}</div>`;
 }
 function itemForm(){return`<div class="fm wr"><input id="ni_n" type="text" placeholder="اسم الصنف"><select id="ni_u" title="الوحدة">${unitOpts(UNSEL||'كجم')}</select><input id="ni_u2" type="text" placeholder="وحدة جديدة" style="width:120px">${btn('addUnit','＋ وحدة')}<input id="ni_p" type="number" step="any" placeholder="السعر"><select id="ni_t"><option value="bean">بن</option><option value="wh">أصناف المستودع</option><option value="kit">منتجات المطبخ</option></select>${btn('addItem','＋ إضافة صنف')}</div>`}
 function draftUI(){
@@ -643,6 +643,57 @@ function reconcile(raw){
  return{...h,lines,note,inc};
 }
 const errMsg=e=>(({no_runtime:'الصفحة مفتوحة خارج Claude (رابط مباشر أو GitHub)، فلا تتوفر القراءة الآلية. افتحها من بطاقة النشر داخل محادثة Claude، أو أدخل مفتاح Claude API من إعداد القراءة الآلية.',no_input:'هذا الملف صورة ولا يسمح هذا العرض بإرسال الصور لـ Claude. أدخل مفتاح Claude API من إعداد القراءة الآلية أو أدخل البيانات يدوياً.',not_granted:'لم تسمح بقراءة الفواتير بواسطة Claude.',rate_limited:'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة.',invalid_json:'لم أستطع تفسير ردّ القراءة.',nopdf:'تعذّر تحميل قارئ PDF. تأكد من الاتصال بالإنترنت.',images_unavailable:'إرسال الصور غير مسموح في هذا العرض.',image_rejected:'تعذّر قبول صور الفاتورة (كبيرة أو غير مدعومة).',prompt_too_large:'الملف كبير جداً للقراءة دفعة واحدة.',refused:'رفض Claude قراءة هذا الملف.',empty_completion:'لم يرد Claude بأي نص، أعد المحاولة.',upstream_error:'خلل مؤقت في الاتصال بـ Claude، أعد المحاولة.',api_401:'مفتاح Claude API غير صحيح.',api_429:'تجاوزت حد الاستخدام لمفتاح API.',api_network:'تعذّر الاتصال بـ Claude API (إنترنت أو منع من المتصفح).'})[e&&e.code]||'تعذّرت قراءة الفاتورة.')+' [الرمز: '+((e&&e.code)||'-')+((e&&e.message)?' · '+String(e.message).slice(0,160):'')+']';
+
+/* ---------- تصوير الفاتورة بالكاميرا وتحويلها PDF ---------- */
+let SCAN=null;
+async function camJpeg(file){
+ const bm=await createImageBitmap(file),k=Math.min(1,1700/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');
+ cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(bm,0,0,cv.width,cv.height);
+ const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));return{w:cv.width,h:cv.height,bytes:new Uint8Array(await b.arrayBuffer())};
+}
+function jpegsToPdf(pages){
+ const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const obj=(n,str,bin,tail)=>{offs[n]=len;put(`${n} 0 obj\n`+str);if(bin){put(bin);put(tail)}put('\nendobj\n')};
+ put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const N=pages.length,kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+ pages.forEach((p,i)=>{const pn=3+i*3,cn=pn+1,im=pn+2,W=595,H=+(p.h*W/p.w).toFixed(2),cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  obj(pn,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${cn} 0 R >>`);
+  obj(cn,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  obj(im,`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`,p.bytes,'\nendstream')});
+ const n=3+N*3,x=len;let xr=`xref\n0 ${n}\n0000000000 65535 f \n`;for(let k=1;k<n;k++)xr+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+ put(xr+`trailer\n<< /Size ${n} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+function scanPanel(M){
+ if(!SCAN||SCAN.M!==M)return'';const v=M.inv[SCAN.i]||{};
+ return`<div class="card scanp wr"><b>📷 تصوير فاتورة${v.sup?' — '+esc(v.sup):''}:</b> ${SCAN.busy?'⏳ جارٍ تجهيز الصورة…':`${SCAN.pages.length} صفحة`} <label class="ck">➕ صوّر صفحة كمان<input type="file" accept="image/*" capture="environment" data-cam="${SCAN.i}" hidden></label> <button class="pick" data-act="scanDone"${SCAN.busy||!SCAN.pages.length?' disabled':''}>✔ خلّصت وارفع PDF</button> <button class="back" data-act="scanNo">إلغاء</button><div class="hint" style="flex-basis:100%;margin:0">كل صفحة بتصورها بتتضاف لنفس الفاتورة، ولما تدوس «خلّصت» الصفحات كلها بتتجمع في ملف PDF واحد وتتقري أوتوماتيك.</div></div>`;
+}
+async function scanDone(){
+ if(!SCAN||!SCAN.pages.length)return;const{M,i,pages}=SCAN,v=M.inv[i];SCAN=null;if(!v)return render();
+ const d=new Date(),nm=`فاتورة-${d.toISOString().slice(0,10)}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.pdf`;
+ const f=new File([jpegsToPdf(pages)],nm,{type:'application/pdf'});
+ return attachInv(M,v,f);
+}
+async function attachInv(M,v,f){
+  v._busy=true;v._err='';msg='';diagTxt='';render();startProg();
+  const src={f,id:null};let res=null;
+  try{res=await aiRead(f,'exp');stopProg()}catch(err){stopProg();v._err=errMsg(err)+' أدخل البيانات يدوياً.'}
+  const fid=await saveSrc(src);if(fid){v.f=fid;v.fn=f.name}else{v.fn=f.name}
+  if(res){
+   if(!res.list.length)v._err='لم يُعثر على فاتورة في الملف. أدخل البيانات يدوياً.';
+   else{
+    const hs=res.list.map(head),fill=(o,r,raw)=>{if(r.d)o.d=r.d;if(r.no)o.no=r.no;if(r.sup)o.sup=r.sup;if(r.total)o.tot=r.total;o.tax=r.tax;o.ai=true;o.inc=raw.complete===false;if(raw.category==='food'||raw.category==='petty'){o.t=raw.category;o.cl=1}};
+    fill(v,hs[0],res.list[0]);
+    const at=M.inv.indexOf(v)+1,extra=hs.slice(1).map((r,k)=>{const o={d:today()+'01',no:'',sup:'',t:v.t,hi:true,tot:0,tax:0,f:fid,fn:f.name};fill(o,r,res.list[k+1]);return o});
+    M.inv.splice(at,0,...extra);
+    msg=(res.list.length>1?`تمت قراءة ${res.list.length} فواتير من الملف وأُضيف لكل فاتورة سطر مستقل.`:'تمت قراءة الفاتورة وتعبئة البيانات قصاد المرفق.')+' راجع الأرقام والتصنيف (غذائية/نثرية) اللي اتحدد تلقائياً.'+(res.warn?' '+res.warn:'')+(fid?'':' (تعذّر حفظ المرفق نفسه في المتصفح لكن البيانات قُرئت.)');
+   }
+  }
+  delete v._busy;save();render();
+}
 /* ---------- الإجراءات ---------- */
 function advance(){draft=dq.length?dq.shift():null}
 async function saveSrc(src){if(!src||!src.f)return null;if(src.id)return src.id;try{const id='f'+uid();await FS.put(id,src.f);src.id=id}catch(e){src.id=null}return src.id}
@@ -713,6 +764,8 @@ async function act(s){
   advance();msg='تم تسجيل الفاتورة كتكلفة وأُضيفت إلى تكلفة مبيعات القسم.'+(draft?` تبقّى ${dq.length+1} فاتورة للمراجعة.`:'');
  }
  else if(a==='delPur')M.pur.splice(+x,1);
+ else if(a==='scanDone')return scanDone();
+ else if(a==='scanNo'){SCAN=null;msg='اتلغى التصوير.'}
  else if(a==='dlNo'){DLP=null}
  else if(a==='dlOk'){if(DLP&&dlApply(M))DLP=null}
  else if(a==='dlDel'){if(M.dd&&M.dd[x]){delete M.dd[x];M.dlb=M.dlb||{};M.dx=M.dx||{};M.dlb[x]=0;M.dx[x]=0;msg='حُذف كشف الشركة لهذا الشهر وصُفّرت أرقامها، ورجع إيرادها يتحسب من تفاصيل المبيعات.'}}
@@ -733,8 +786,8 @@ async function act(s){
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lg_p')doLogin()});
 app.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){pg=g.dataset.go;msg='';if(SBON&&ME&&ME.role==='admin'){if(pg==='users')loadUsers();if(pg==='log')loadAud()}return render()}
- const m=e.target.closest('[data-mo]');if(m){mi=+m.dataset.mo;draft=null;dq=[];return render()}
- const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;renFor=false;draft=null;dq=[];return render()}
+ const m=e.target.closest('[data-mo]');if(m){mi=+m.dataset.mo;draft=null;dq=[];SCAN=null;return render()}
+ const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;renFor=false;SCAN=null;draft=null;dq=[];return render()}
  const a=e.target.closest('[data-act]');if(a&&!a.disabled)act(a.dataset.act);
 });
 app.addEventListener('input',e=>{
@@ -783,23 +836,15 @@ app.addEventListener('change',async e=>{
   }catch(err){stopProg();if(draft!==d0)return;Object.assign(d0,{st:'ready',d:today()+'01',lines:[{n:'',q:1,u:'',a:0}],err:errMsg(err)+' يمكنك إدخال البنود يدوياً.'})}
   render();return;
  }
- if(i.dataset.att!==undefined){
-  const f=i.files[0];i.value='';if(!f||!M)return;const v=M.inv[+i.dataset.att];if(!v)return;
-  v._busy=true;v._err='';msg='';diagTxt='';render();startProg();
-  const src={f,id:null};let res=null;
-  try{res=await aiRead(f,'exp');stopProg()}catch(err){stopProg();v._err=errMsg(err)+' أدخل البيانات يدوياً.'}
-  const fid=await saveSrc(src);if(fid){v.f=fid;v.fn=f.name}else{v.fn=f.name}
-  if(res){
-   if(!res.list.length)v._err='لم يُعثر على فاتورة في الملف. أدخل البيانات يدوياً.';
-   else{
-    const hs=res.list.map(head),fill=(o,r,raw)=>{if(r.d)o.d=r.d;if(r.no)o.no=r.no;if(r.sup)o.sup=r.sup;if(r.total)o.tot=r.total;o.tax=r.tax;o.ai=true;o.inc=raw.complete===false;if(raw.category==='food'||raw.category==='petty'){o.t=raw.category;o.cl=1}};
-    fill(v,hs[0],res.list[0]);
-    const at=M.inv.indexOf(v)+1,extra=hs.slice(1).map((r,k)=>{const o={d:today()+'01',no:'',sup:'',t:v.t,hi:true,tot:0,tax:0,f:fid,fn:f.name};fill(o,r,res.list[k+1]);return o});
-    M.inv.splice(at,0,...extra);
-    msg=(res.list.length>1?`تمت قراءة ${res.list.length} فواتير من الملف وأُضيف لكل فاتورة سطر مستقل.`:'تمت قراءة الفاتورة وتعبئة البيانات قصاد المرفق.')+' راجع الأرقام والتصنيف (غذائية/نثرية) اللي اتحدد تلقائياً.'+(res.warn?' '+res.warn:'')+(fid?'':' (تعذّر حفظ المرفق نفسه في المتصفح لكن البيانات قُرئت.)');
-   }
-  }
-  delete v._busy;save();render();
+ if(i.dataset.att!==undefined){const f=i.files[0];i.value='';if(!f||!M)return;const v=M.inv[+i.dataset.att];if(!v)return;return attachInv(M,v,f)}
+ if(i.dataset.camnew!==undefined){const f=i.files[0];i.value='';if(!f||!M)return;M.inv.push({d:today()+'01',no:'',sup:'',t:'food',hi:true,tot:0,tax:0});save();SCAN={M,i:M.inv.length-1,pages:[],busy:true};render();try{SCAN.pages.push(await camJpeg(f));msg='📄 اتصورت صفحة 1. لو الفاتورة أكتر من صفحة صوّر اللي بعدها، أو دوس «خلّصت».'}catch(e){msg='تعذّر تجهيز الصورة: '+((e&&e.message)||'')}SCAN.busy=false;render();return}
+ if(i.dataset.cam!==undefined){
+  const f=i.files[0];i.value='';if(!f||!M)return;const k=+i.dataset.cam;if(!M.inv[k])return;
+  if(!SCAN||SCAN.M!==M||SCAN.i!==k)SCAN={M,i:k,pages:[]};
+  SCAN.busy=true;render();
+  try{SCAN.pages.push(await camJpeg(f));msg=`📄 اتصورت صفحة ${SCAN.pages.length}. صوّر الصفحة اللي بعدها، أو دوس «خلّصت» علشان تترفع PDF.`}
+  catch(e){msg='تعذّر تجهيز الصورة: '+((e&&e.message)||'')}
+  SCAN.busy=false;render();return;
  }
 });
 
