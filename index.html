@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sabah</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -143,6 +145,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bx{padding:7px 11px}.bx b{font-size:1.05rem}.bx.big b{font-size:1.35rem}.sum div{padding:8px 12px}.sum b{font-size:1.1rem}
 .clk{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.85rem}
 .fdb{padding:10px 14px}.fdb .tv{margin:4px 0 0}
+/* ---- اللوجو ---- */
+.top .logo{height:72px;width:auto;border-radius:14px;align-self:center;box-shadow:0 4px 14px rgba(0,0,0,.18);flex:none}
+@media (max-width:860px){.top .logo{height:56px}}
 /* ---- شريط الحفظ اليدوي (زي Cavida) ---- */
 #savebar{position:fixed;inset-inline:0;bottom:14px;margin:auto;width:max-content;max-width:94vw;z-index:50;display:none;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:#fff8e1;border:3px solid #f08c00;color:#5c3b00;border-radius:18px;padding:10px 16px;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #savebar.on{display:flex}
@@ -517,7 +522,7 @@ function build(){
  if(SBON){if(RECOV)return recUI();if(loading)return`<div class="card"><p>⏳ جارٍ التحميل…</p></div>`;if(!ME)return loginUI();if(!ME.role)return pendingUI();if(!S.branches.length)return`<div class="card"><p>لا توجد فروع مرتبطة بحسابك. تواصل مع المدير.</p>${HDR()}</div>`}
  const rv=i=>CALC(br,yr,i).rev;
  const sn=L=>L.map(([g,t,ic,c])=>`<button class="sn${pg===g?' on':''}" style="--c:${c}" data-go="${g}"><span>${ic}</span>${t}</button>`).join('');
- return`<header class="top"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="topL"><div class="tools"><span class="btn clk" id="clk">🕒 ${clkTxt()}</span><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تصدير Excel</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div><nav class="tabs intop">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav></div></header>
+ return`<header class="top"><img class="logo" src="logo.png" alt="شعار صباحك" width="110" height="72"><input class="co" data-b="co" value="${esc(S.company)}" aria-label="اسم الشركة"${SBON&&ME.role!=='admin'?' readonly':''}><div class="topL"><div class="tools"><span class="btn clk" id="clk">🕒 ${clkTxt()}</span><button class="btn" data-act="xlAll" title="تصدير كل الأقسام Excel">📤 تصدير Excel</button><select class="btn" data-b="yr" aria-label="السنة">${Array.from({length:12},(_,k)=>2024+k).map(y=>`<option value="${y}"${y===yr?' selected':''}>${y}</option>`).join('')}</select>${HDR()}</div><nav class="tabs intop">${S.branches.map((b,i)=>`<button class="tab${b===br?' on':''}" style="--c:${BCOL[i%6]}" data-br="${esc(b)}">${esc(b)}</button>`).join('')}${TABX()}<button class="tab homeb" data-go="home">🏠 الرئيسية</button></nav></div></header>
  <div class="lay"><aside class="side"><button class="homebig${pg==='home'?' on':''}" data-go="home">🏠 الرئيسية</button><h3 class="mh mh1">🛠 القوائم التشغيلية</h3><div class="sg">${sn(NAVX().filter(x=>OPSN.includes(x[0])))}</div><h3>📅 الشهور</h3><div class="sg sm">${AR.map((n,i)=>`<button class="mb${i===mi?' on':''}" style="--h:${i*30}" data-mo="${i}"><span>${n}</span><small>${V(rv(i)>0?kf(rv(i)):'—')}</small></button>`).join('')}</div></aside><main>${PAGES[pg]()}<p class="note">${esc(msg)||(SBON?'البيانات محفوظة على السيرفر وتظهر لكل مستخدم حسب صلاحيته.':'البيانات تُحفظ في هذا المتصفح فقط.')}</p>${diagTxt?`<pre class="alert" style="white-space:pre-wrap">${esc(diagTxt)}</pre>`:''}</main><aside class="side side2"><h3 class="mh mh2">📊 قوائم التحليل</h3><div class="sg">${sn(NAVX().filter(x=>!OPSN.includes(x[0])))}</div></aside></div>`;
 }
 const app=$('#root');

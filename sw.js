@@ -1,6 +1,6 @@
 // Service worker بسيط: يحاول الشبكة أولاً ويرجع للنسخة المخزنة عند انقطاع الإنترنت
-const V = 'kafid-lite-7';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const V = 'kafid-lite-8';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './logo.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
