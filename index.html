@@ -324,12 +324,12 @@ function pgHome(){
  const big=`<div class="bigt"><div class="bi">💰</div><div><small>إجمالي الإيرادات — ${AR[mi]} ${yr}</small><div class="bv">${V(money(R))}</div></div></div>`;
  const tiles=`<div class="tg">${T('💵','إيرادات الكاش (الفعلي)',m.cash,'#0b7285')}${T('💳','إيرادات الشبكة (الموازنة)',m.net,'#1971c2')}${DL.map(([k,n,c])=>T('🚚',n,m.dl[k],c)).join('')}</div>`;
  const cm=m.expAll;
- const costs=`<div class="pc"><div class="ph2"><span class="hi">🧮</span><div><small>مصروفات الشهر</small>${V(money(cm))}${VI(P(cm)+' من الإيرادات')}</div></div>${rl([['تكلفة المبيعات',m.costT,'#7048e8','🧾'],['المصروفات التشغيلية',m.opT,'#e8590c','🏢'],['المصروفات النثرية',m.nf,'#c2255c','🧩']],R)}</div>`;
+ const costs=`<div class="pc"><div class="ph2"><span class="hi">🧮</span><div><small>مصروفات الشهر</small>${V(money(cm))}${VI(P(cm)+' من الإيرادات')}</div></div>${rl([['تكلفة المبيعات',m.costT,'#7048e8','🧾'],['الرواتب',m.opSal,'#1971c2','👥'],['المصروفات التشغيلية الأخرى',m.opT-m.opSal,'#e8590c','🏢'],['المصروفات النثرية',m.nf,'#c2255c','🧩']],R)}</div>`;
  const ni=`<div class="net" style="--c:${m.ni0<0?'#c92a2a':'#087f5b'};--c2:${m.ni0<0?'#e8590c':'#2f9e44'}"><div><small>📑 صافي الدخل</small>${V(money(m.ni0))}</div>${VI(P(m.ni0)+' من الإيرادات')}</div>`;
  const D=yearSeries().filter(d=>d.rev>0),hi=D.length?D.reduce((b,d)=>d.rev>b.rev?d:b):null,lo=D.length?D.reduce((b,d)=>d.rev<b.rev?d:b):null;
  const rank=`<div class="g2">${bx('أعلى شهر إيراداً — '+yr,hi?hi.n+' · '+money(hi.rev):'—',undefined,'#087f5b','🏆')}${bx('أقل شهر إيراداً — '+yr,lo&&D.length>1?lo.n+' · '+money(lo.rev):'—',undefined,'#c92a2a','📉')}</div>`;
  const hint=R>0?'':`<div class="card"><p class="hint">لا توجد إيرادات لهذا الشهر بعد. أدخلها من <b>تفاصيل المبيعات</b>${br===ALL?' بعد اختيار فرع':''}.</p></div>`;
- const salBox=`<div class="card fdb"><b>👥 الرواتب — ${AR[mi]} ${yr}</b> <span class="tx">رقم يدوي، بيترحّل للمصروفات التشغيلية في قائمة الدخل (نفس خانة الرواتب هناك)</span>${br===ALL?`<div class="tv">${V(money(m.opSal))}</div>`:`<div style="margin-top:6px">${IN('iv:op:sal',(mo(br,yr,mi).op||{}).sal)}</div>`}</div>`;
+ const salBox=`<div class="card fdb"><b>👥 الرواتب — ${AR[mi]} ${yr}</b> <span class="tx">رقم يدوي، بيترحّل للمصروفات التشغيلية في قائمة الدخل (نفس خانة الرواتب هناك)</span>${br===ALL?`<div class="tv">${V(money(m.opSal))}</div><div class="tx">ده مجموع رواتب كل الفروع. علشان تكتب الرواتب، اختار الفرع من فوق.</div>`:`<div style="margin-top:6px">${IN('iv:op:sal',(mo(br,yr,mi).op||{}).sal)} <b>${S.cur}</b></div>`}</div>`;
  return big+tiles+hint+salBox+`<div class="hgrid">${costs}</div>${ni}${rank}`;
 }
 function pgSales(){
