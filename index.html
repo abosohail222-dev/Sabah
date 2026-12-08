@@ -786,7 +786,7 @@ async function act(s){
 }
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lg_p')doLogin()});
 app.addEventListener('click',e=>{
- const g=e.target.closest('[data-go]');if(g){pg=g.dataset.go;msg='';if(SBON&&ME&&ME.role==='admin'){if(pg==='users')loadUsers();if(pg==='log')loadAud()}return render()}
+ const g=e.target.closest('[data-go]');if(g){uStat=null;pg=g.dataset.go;msg='';if(SBON&&ME&&ME.role==='admin'){if(pg==='users')loadUsers();if(pg==='log')loadAud()}return render()}
  const m=e.target.closest('[data-mo]');if(m){mi=+m.dataset.mo;draft=null;dq=[];SCAN=null;return render()}
  const b=e.target.closest('[data-br]');if(b){br=b.dataset.br;renFor=false;SCAN=null;draft=null;dq=[];return render()}
  const a=e.target.closest('[data-act]');if(a&&!a.disabled)act(a.dataset.act);
@@ -1033,13 +1033,24 @@ function pgUsers(){
  const bro=S.branches.map(b=>[BID[b],b]),rn=Object.entries(ROLEN);
  const rows=(USERS||[]).map(u=>{const me=u.id===ME.id;return`<tr><td>${esc(u.full_name||'—')}<small>${esc(u.email)}</small></td><td><select data-u="${u.id}:role" style="min-width:150px"${me?' disabled':''}><option value=""${!u.role?' selected':''}>غير معتمد</option>${rn.map(([k,n])=>`<option value="${k}"${u.role===k?' selected':''}>${n}</option>`).join('')}</select></td><td><select data-u="${u.id}:branch_id" style="min-width:130px"${u.role==='manager'&&!me?'':' disabled'}><option value="">—</option>${bro.map(([i,n])=>`<option value="${i}"${u.branch_id===i?' selected':''}>${esc(n)}</option>`).join('')}</select></td><td>${me?'<small>حسابك</small>':`<button class="back" data-act="pw:${u.id}">🔑 كلمة مرور</button> ${delFor===u.id?`<button class="pick" data-act="delU2:${u.id}">تأكيد الحذف</button> <button class="back" data-act="cancelU">إلغاء</button>`:`<button class="del" data-act="delU:${u.id}">🗑</button>`}`}</td></tr>`}).join('');
  const pwRow=pwFor?`<div class="card" style="border:3px solid #364fc7"><h3>🔑 كلمة مرور جديدة لـ ${esc(((USERS||[]).find(u=>u.id===pwFor)||{}).email||'')}</h3><div class="fm"><input id="pw_v" type="text" placeholder="8 أحرف على الأقل" style="width:240px"><button class="pick" data-act="okPw">حفظ</button><button class="back" data-act="cancelU">إلغاء</button></div></div>`:'';
- return ph('👤 المستخدمون والصلاحيات',btn('xlUsers','⬇ Excel')+' ')+`<div class="card"><h3>➕ إضافة مستخدم</h3><div class="fm"><label>الاسم<input id="nu_n" type="text"></label><label>البريد الإلكتروني<input id="nu_e" type="email" style="width:210px"></label><label>كلمة المرور (8 أحرف+)<input id="nu_p" type="text" style="width:170px"></label><label>الدور<select id="nu_r">${rn.map(([k,n])=>`<option value="${k}"${k==='manager'?' selected':''}>${n}</option>`).join('')}</select></label><label>الفرع (لمسؤول الفرع)<select id="nu_b">${bro.map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join('')}</select></label>${btn('addUser','＋ إضافة')}</div><p class="hint">مسؤول الفرع يرى ويعدّل فرعه فقط. المالك يرى كل الفروع والصفحات بدون تعديل. المدير له كل الصلاحيات. أعطِ المستخدم بريده وكلمة مروره، وسيدخل من نفس الرابط.</p></div>${pwRow}<div class="card"><h3>المستخدمون الحاليون</h3>${USERS?TB(TH('المستخدم')+TH('الدور','a')+TH('الفرع','b')+TH(''),rows||'<tr><td colspan="4">لا يوجد.</td></tr>'):'<p class="hint">⏳ جارٍ التحميل…</p>'}<p class="hint">يمكنك تغيير الدور أو الفرع مباشرة من القوائم، ويسري فوراً.</p></div>`;
+ return ph('👤 المستخدمون والصلاحيات',btn('xlUsers','⬇ Excel')+' ')+`<div class="card"><h3>➕ إضافة مستخدم</h3><div class="fm"><label>الاسم<input id="nu_n" type="text" value="${esc(uForm.n||'')}"></label><label>البريد الإلكتروني<input id="nu_e" type="email" style="width:210px" value="${esc(uForm.e||'')}"></label><label>كلمة المرور (8 أحرف+)<input id="nu_p" type="text" style="width:170px" value="${esc(uForm.p||'')}"></label><label>الدور<select id="nu_r">${rn.map(([k,n])=>`<option value="${k}"${k===(uForm.r||'manager')?' selected':''}>${n}</option>`).join('')}</select></label><label>الفرع (لمسؤول الفرع)<select id="nu_b">${bro.map(([i,n])=>`<option value="${i}"${i===uForm.b?' selected':''}>${esc(n)}</option>`).join('')}</select></label><button class="pick" data-act="addUser"${uBusy?' disabled':''}>${uBusy?'⏳ جارٍ الإضافة…':'＋ إضافة'}</button></div>${uStat?`<p id="ustat" class="alert" style="margin:8px 0 0;font-weight:800;${uStat.ok?'color:#087f5b;background:#ebfbee;border-color:#8ce99a':uStat.err?'color:#c92a2a;background:#fff5f5;border-color:#ffa8a8':'color:#5c3b00;background:#fff8e1;border-color:#ffd43b'}">${esc(uStat.t)}</p>`:''}<p class="hint">مسؤول الفرع يرى ويعدّل فرعه فقط. المالك يرى كل الفروع والصفحات بدون تعديل. المدير له كل الصلاحيات. أعطِ المستخدم بريده وكلمة مروره، وسيدخل من نفس الرابط.</p></div>${pwRow}<div class="card"><h3>المستخدمون الحاليون</h3>${USERS?TB(TH('المستخدم')+TH('الدور','a')+TH('الفرع','b')+TH(''),rows||'<tr><td colspan="4">لا يوجد.</td></tr>'):'<p class="hint">⏳ جارٍ التحميل…</p>'}<p class="hint">يمكنك تغيير الدور أو الفرع مباشرة من القوائم، ويسري فوراً.</p></div>`;
 }
+let uStat=null,uBusy=false,uForm={};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({message:'السيرفر ما ردّش خلال '+(ms/1000)+' ثانية. اتأكد من النت وجرّب تاني، ولو فضلت المشكلة ابعتلي.'}),ms))]);
 async function addUser(){
+ if(uBusy)return;
  const g=id=>($('#'+id)||{}).value||'',role=g('nu_r'),body={action:'create',full_name:g('nu_n').trim(),email:g('nu_e').trim(),password:g('nu_p'),role,branch_id:role==='manager'?g('nu_b'):null};
- if(!body.email||!body.password){msg='أدخل البريد وكلمة المرور.';return render()}
- try{await DB.fn('admin-users',body);msg='تمت إضافة المستخدم '+body.email+'.';USERS=await DB.listUsers()}catch(e){msg='تعذّرت الإضافة: '+((e&&e.message)||'')}
- render();
+ uForm={n:g('nu_n'),e:g('nu_e'),p:g('nu_p'),r:role,b:g('nu_b')};
+ const bad=!body.email?'اكتب الإيميل.':!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)?'الإيميل مش مكتوب صح.':body.password.length<8?'كلمة المرور لازم تبقى 8 حروف أو أرقام على الأقل.':(role==='manager'&&!body.branch_id)?'اختار الفرع لمسؤول الفرع.':'';
+ if(bad){uStat={err:true,t:bad};return render()}
+ uBusy=true;uStat={t:'⏳ جارٍ إضافة '+body.email+'…'};render();
+ try{
+  await withTimeout(DB.fn('admin-users',body),30000);
+  uStat={ok:true,t:'✔ اتضاف المستخدم '+body.email+'. يقدر يدخل دلوقتي بالإيميل وكلمة المرور.'};uForm={};
+  try{USERS=await DB.listUsers()}catch(e){}
+ }catch(e){const m=String((e&&e.message)||'خطأ غير معروف');uStat={err:true,t:'⚠ الإضافة ما تمتش: '+(/already (been )?registered|already exists/i.test(m)?'الإيميل ده متسجل قبل كده كمستخدم.':/Failed to send a request|Failed to fetch|NetworkError/i.test(m)?'مش قادر أوصل للسيرفر (النت أو السيرفر واقف).':m)}}
+ uBusy=false;msg=uStat.t;render();
+ const el=document.getElementById('ustat');if(el)el.scrollIntoView({block:'center'});
 }
 async function okPw(){
  const v=($('#pw_v')||{}).value||'';
