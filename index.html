@@ -521,14 +521,14 @@ let _pc={};
 // أصناف الفرع: الرئيسي = قائمة أصنافه، والفروع التانية = اللي وصلها في تحويلات + اللي اتجرد عندها قبل كده
 function stockItems(b){
  const mp=new Map();IT(b).forEach(it=>mp.set(it.id,{id:it.id,n:it.n,u:it.u}));
- if(!isMain(b))TRS().forEach(t=>{if(t.to===b)(t.lines||[]).forEach(l=>{if(!mp.has(l.i))mp.set(l.i,{id:l.i,n:l.n,u:l.u})})});
+ if(!isMain(b)){const byN=new Set([...mp.values()].map(x=>norm(x.n)));TRS().forEach(t=>{if(t.to===b)(t.lines||[]).forEach(l=>{if(!mp.has(l.i)&&!byN.has(norm(l.n))){mp.set(l.i,{id:l.i,n:l.n,u:l.u});byN.add(norm(l.n))}})})}
  return[...mp.values()].sort((x,y)=>String(x.n).localeCompare(String(y.n),'ar'));
 }
 // الداخل والخارج للصنف في الشهر: الرئيسي داخله المشتريات (بدون ضريبة)، والفروع داخلها التحويلات المستلمة؛ الخارج = التحويلات المستلمة من الفرع
 function flows(b,y,m,id){
- let iq=0,iv=0,oq=0;
+ let iq=0,iv=0,oq=0;const own=!isMain(b)&&IT(b).find(z=>z.id===id),nm=own?norm(own.n):'',hit=l=>l.i===id||(nm&&norm(l.n)===nm);
  if(isMain(b)){const M=S.mo[`${b}|${y}|${m}`];if(M&&M.pur)M.pur.forEach(v=>(v.lines||[]).forEach(l=>{if(l.i===id){iq+=num(l.q);iv+=has(l.net)?num(l.net):num(l.a)}}))}
- TRS().forEach(t=>{if(t.st!=='received'||!trIn(t,y,m))return;(t.lines||[]).forEach(l=>{if(l.i!==id)return;if(t.to===b){iq+=num(l.q);iv+=num(l.q)*num(l.p)}if(t.from===b)oq+=num(l.q)})});
+ TRS().forEach(t=>{if(t.st!=='received'||!trIn(t,y,m))return;(t.lines||[]).forEach(l=>{if(!hit(l))return;if(t.to===b){iq+=num(l.q);iv+=num(l.q)*num(l.p)}if(t.from===b)oq+=num(l.q)})});
  return{iq,iv,oq};
 }
 // سطر الجرد: أول المدة (من آخر مدة الشهر اللي فات) + الداخل − الخارج − آخر المدة = الاستهلاك، بمتوسط التكلفة المرجح بدون ضريبة
@@ -588,12 +588,33 @@ function pgCnt(){
  const head=TH('الصنف')+TH('أول المدة (كمية)','a')+TH('تكلفة وحدة أول المدة','a')+TH(main?'المشتريات (كمية)':'المستلم (كمية)','b')+TH(main?'المشتريات (قيمة)':'المستلم (قيمة)','b')+(main?TH('المحوّل (كمية)','d')+TH('المحوّل (قيمة)','d'):'')+TH('آخر المدة: الجرد (كمية)','c')+TH('آخر المدة (قيمة)','c')+TH('الاستهلاك (كمية)','e')+TH('متوسط التكلفة','e')+TH('تكلفة الاستهلاك','e');
  const foot=`<tfoot><tr><td>الإجمالي</td><td></td><td>${V(money(T.ov))}</td><td></td><td>${V(money(T.iv))}</td>${main?`<td></td><td>${V(money(T.xv))}</td>`:''}<td></td><td>${V(money(T.cv))}</td><td></td><td></td><td>${V(money(T.v))}</td></tr></tfoot>`;
  const miss=its.length-cnt;
- return ph(`📦 الجرد والمخزون: ${esc(br)} · ${AR[mi]} ${yr}`,btn('xlCnt','⬇ Excel')+' ')+
+ const tools=RO?'':`<div class="card wr"><h3>⬆ رفع الجرد أو إضافة أصناف</h3><div class="fm"><label class="pick">⬆ رفع الجرد من Excel<input type="file" accept=".xlsx,.xls,.csv" data-cntx hidden></label>${btn('xlCnt','⬇ تنزيل ملف الجرد (للتعبئة)')}</div><p class="hint">نزّل ملف الجرد، واملى عمود «آخر المدة (كمية)» (وفي أول شهر كمان «أول المدة (كمية)» و«تكلفة وحدة أول المدة»)، وارفعه. أي صنف في الملف مش موجود هنا بيتضاف لوحده. بعد الرفع راجع الأرقام ودوس 💾 حفظ.</p><div class="fm wr"><input id="nc_n" type="text" placeholder="اسم صنف جديد"><select id="nc_u" title="الوحدة">${unitOpts(UNSEL||'كجم')}</select><input id="nc_u2" type="text" placeholder="أو وحدة جديدة" style="width:130px">${btn('addItemC','＋ إضافة صنف')}</div>${main?'':`<p class="hint">في ${esc(br)}: الأصناف اللي بتيجي من ${esc(MAINB())} بتظهر لوحدها مع التحويل. لو ضفت صنف بنفس الاسم، بيتجمع معاه.</p>`}</div>`;
+ return ph(`📦 الجرد والمخزون: ${esc(br)} · ${AR[mi]} ${yr}`,btn('xlCnt','⬇ Excel')+' ')+tools+
  `<div class="sum"><div style="--c:#3e5468"><small>أول المدة</small>${V(money(T.ov))}</div><div style="--c:#5c7c6b"><small>${main?'المشتريات':'المستلم من التحويلات'}</small>${V(money(T.iv))}</div>${main?`<div style="--c:#8a6d3b"><small>المحوّل للفروع</small>${V(money(T.xv))}</div>`:''}<div style="--c:#6b5b95"><small>آخر المدة (الجرد)</small>${V(money(T.cv))}</div><div style="--c:#b5653f"><small>تكلفة المخزون المستهلك</small>${V(money(T.v))}</div></div>`+
  (its.length&&miss?`<div class="card" style="border-top:6px solid #b5653f"><b>⚠ لسه ${miss} صنف من ${its.length} من غير جرد آخر المدة.</b> <span class="hint">الأصناف اللي مالهاش جرد مش داخلة في تكلفة المبيعات لحد ما تتجرد.</span></div>`:'')+
  `<div class="card"><p class="hint">المعادلة: أول المدة + ${main?'المشتريات − المحوّل للفروع':'المستلم من التحويلات'} − آخر المدة (الجرد) = الاستهلاك. أول المدة بيتنقل تلقائي من آخر المدة بتاع الشهر اللي فات (أو الرصيد الدفتري لو ما اتجردش)، وتقدر تكتبه يدوي أول شهر. التكلفة بمتوسط التكلفة المرجح وبدون ضريبة.</p>${TB(head,rows||`<tr><td colspan="12">${main?'لسه مفيش أصناف. سجّل فواتير المشتريات الأول.':'لسه مفيش أصناف. هتظهر هنا لما توصل تحويلات.'}</td></tr>`,foot)}</div>`;
 }
 
+/* ---------- رفع الجرد من Excel ---------- */
+function cntImport(wb,M){
+ const ws=wb.Sheets[wb.SheetNames[0]],R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+ const hi=R.findIndex(r=>r.some(c=>String(c).trim()==='الصنف'));if(hi<0)throw{message:'مش لاقي عمود «الصنف» في الملف.'};
+ const H=R[hi].map(c=>String(c).trim()),col=(...ks)=>H.findIndex(h=>ks.some(k=>h.includes(k)));
+ const cN=H.indexOf('الصنف'),cU=col('الوحدة'),cO=col('أول المدة (كمية)'),cOP=col('تكلفة وحدة أول المدة'),cC=col('آخر المدة (كمية)','الجرد (كمية)','الجرد');
+ if(cC<0&&cO<0)throw{message:'مش لاقي عمود «آخر المدة (كمية)» في الملف.'};
+ const val=v=>{if(v===''||v===null||v===undefined)return null;const n=num(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,''));return isFinite(n)?n:null};
+ let nc=0,nn=0,no=0,skip=0;M.stk=M.stk||{};
+ R.slice(hi+1).forEach(r=>{const n=String(r[cN]||'').trim();if(!n||n==='الإجمالي'){return}
+  let it=stockItems(br).find(z=>norm(z.n)===norm(n));
+  if(!it){const u=cU>=0?String(r[cU]||'').trim():'';it={id:'i'+uid(),n,u:u||'وحدة',p:0,t:'gen'};IT(br).push(it);if(u)addUnitName(u);nn++}
+  const s=M.stk[it.id]||(M.stk[it.id]={});let any=false;
+  const c=cC>=0?val(r[cC]):null;if(c!==null){s.c=c;nc++;any=true}
+  const o=cO>=0?val(r[cO]):null,op=cOP>=0?val(r[cOP]):null;
+  if(o!==null&&(o!==0||has(s.o))){s.o=o;no++;any=true}if(op!==null&&op!==0){s.op=op;any=true}
+  if(!any)skip++});
+ _pc={};
+ return `✔ اتقرا ملف الجرد: ${nc} صنف اتكتب جردهم`+(no?`، و${no} أول مدة`:'')+(nn?`، واتضاف ${nn} صنف جديد`:'')+(skip?` (${skip} سطر من غير أرقام)`:'')+'. راجع ودوس 💾 حفظ.';
+}
 /* ---------- قراءة الموازنة بالتصوير (منقولة من Cavida) ---------- */
 let BUD=null; // {i, pages:[], busy}
 async function budRead(d,pages){
@@ -963,6 +984,7 @@ async function act(s){
  else if(a==='delPur')M.pur.splice(+x,1);
  else if(a==='scanDone')return scanDone();
  else if(a==='addItem2'){const n=($('#ni_n')||{}).value.trim();if(!n){msg='اكتب اسم الصنف الأول.';return render()}const u2=($('#ni_u2')||{}).value.trim();addUnitName(u2);if(IT(br).some(i=>norm(i.n)===norm(n))){msg='الصنف ده موجود قبل كده.';return render()}IT(br).push({id:'i'+uid(),n,u:u2||($('#ni_u')||{}).value||'وحدة',p:0,t:'gen'});msg='✔ اتضاف الصنف. متنساش 💾 حفظ.'}
+ else if(a==='addItemC'){const n=(($('#nc_n')||{}).value||'').trim();if(!n){msg='اكتب اسم الصنف الأول.';return render()}const u2=(($('#nc_u2')||{}).value||'').trim();if(u2)addUnitName(u2);if(stockItems(br).some(i=>norm(i.n)===norm(n))){msg='الصنف ده موجود قبل كده في الجرد.';return render()}IT(br).push({id:'i'+uid(),n,u:u2||($('#nc_u')||{}).value||'وحدة',p:0,t:'gen'});msg='✔ اتضاف الصنف «'+n+'». اكتب كمياته ودوس 💾 حفظ.'}
  else if(a==='trAddL'){TRD.lines.push({i:'',q:''});return render()}
  else if(a==='trDelL'){TRD.lines.splice(+x,1);if(!TRD.lines.length)TRD.lines.push({i:'',q:''});return render()}
  else if(a==='trSend')return trSend();
@@ -1021,6 +1043,7 @@ app.addEventListener('change',async e=>{
  const i=e.target;
  if(i.dataset.cmp!==undefined){const n=+i.dataset.cmp;cmp=i.checked?[...new Set([...(cmp||[]),n])]:(cmp||[]).filter(x=>x!==n);render();return}
  if(!S||(SBON&&!ME))return;
+ if(i.dataset.cntx!==undefined){const f=i.files[0];i.value='';if(!f||RO||br===ALL)return;const MC=mo(br,yr,mi);try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel.'};msg=cntImport(XLSX.read(await f.arrayBuffer(),{type:'array'}),MC)}catch(err){msg='⚠ تعذّرت قراءة ملف الجرد: '+((err&&err.message)||'')}save();render();return}
  if(i.dataset.dls!==undefined){const f=i.files[0];i.value='';if(!f||RO||br===ALL||!DL.some(x=>x[0]===i.dataset.dls))return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel.'};DLP=dlParse(XLSX.read(await f.arrayBuffer(),{type:'array'}),f.name);const was=DLP.k;DLP.k=i.dataset.dls;if(was==='kt'&&DLP.k!=='kt'&&!DLP.est)DLP.type+=' ⚠ التنسيق يطابق كشف كيتا، تأكد أنك رفعته على الشركة الصحيحة';msg=''}catch(err){DLP=null;msg='تعذرت قراءة الملف: '+((err&&err.message)||'')}render();return}
  if(i.dataset.u!==undefined)return userChange(i);
  if(i.dataset.af!==undefined){if(i.dataset.af==='u')audU=i.value;else audB=i.value;render();return}
