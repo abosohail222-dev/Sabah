@@ -580,7 +580,7 @@ function pgTr(){
 
 /* ---------- الجرد والمخزون لكل فرع ---------- */
 function pgCnt(){
- if(br===ALL)return ph('📦 الجرد والمخزون')+needBr();
+ if(br===ALL)return ph('📦 الجرد والمخزون')+`<div class="card" style="border-top:6px solid #b5653f"><b>الجرد بيتعمل لكل فرع لوحده.</b> <span class="hint">اختار الفرع علشان يظهر جدول الجرد وزرار رفع الجرد وإضافة صنف:</span><div class="fm" style="margin-top:8px">${S.branches.map(b=>`<button class="pick" data-br="${esc(b)}">📦 جرد ${esc(b)}</button>`).join(' ')}</div></div>`;
  const M=mo(br,yr,mi),main=isMain(br),its=stockItems(br);_pc={};
  let T={ov:0,iv:0,xv:0,cv:0,v:0},cnt=0;
  const rows=its.map(it=>{const s=srow2(br,yr,mi,it.id),ov=s.o*s.oP,cv=s.c===undefined?null:s.c*s.P;T.ov+=ov;T.iv+=s.iv;T.xv+=s.ov;if(s.v!==null){T.v+=s.v;T.cv+=cv;cnt++}
