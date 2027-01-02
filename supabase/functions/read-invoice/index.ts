@@ -19,6 +19,8 @@ const PROMPT: Record<string, string> = {
   bud: `أنت تقرأ تقرير تسوية/موازنة (Reconciliation) مطبوع من جهاز نقاط البيع (الشبكة/مدى) لفرع كافيه. التقرير مقسم أقسام حسب نوع البطاقة: مدى MADA، فيزا VISA، ماستركارد MASTERCARD، أمريكان إكسبريس AMERICAN EXPRESS، ديسكفر DISCOVER، مايسترو MAESTRO، الشبكة الخليجية GCCNET، يونيون باي UNIONPAY، JCB وغيرها. القسم المكتوب فيه <NO TRANSACTIONS> أو «لا يوجد عمليات» قيمته صفر.\nمهم جداً: أرقام كل نوع بطاقة متكررة في التقرير أكتر من مرة (قسم «خادم مدى / mada HOST» فيه TOTALS، وقسم «جهاز نقاط البيع / POS TERMINAL» فيه TOTALS بنفس الرقم، وقسم «تفاصيل جهاز نقاط البيع / POS TERMINAL DETAILS» فيه P/OR بنفس الرقم). خد رقم «المجاميع / TOTALS» مرة واحدة بس لكل نوع بطاقة (من قسم mada HOST، ولو مش موجود خده من POS TERMINAL)، وماتجمعش المكرر.\nلو فيه أكتر من صورة أو ملف: لو دي أجزاء أو صفحات من نفس الإيصال (نفس رقم الجهاز ونفس وقت الطباعة) اعتبرهم إيصال واحد وماتكررش نوع بطاقة ظهر في جزءين. لو إيصالات لأجهزة مختلفة (رقم جهاز Terminal ID مختلف) رجّع كل إيصال لوحده.\nالتاريخ: تاريخ طباعة الإيصال المكتوب في آخره أو أوله.\nالشكل المطلوب (القيم للتوضيح فقط):\n{"receipts":[{"terminal":"رقم الجهاز لو ظاهر","date":"2026-01-15","time":"23:50","schemes":{"mada":5000.00,"visa":750.00,"mastercard":120.50,"amex":0,"other":0}}],"label":"مدى + فيزا + ماستر"}\nحيث كل رقم في schemes هو TOTALS لنوع البطاقة ده (مرة واحدة). أي نوع بطاقة غير المذكورين ضيفه على other.\n${RULES}`,
 };
 const MODEL = 'claude-sonnet-5-5';
+const FAST = 'claude-haiku-5-5';
+const MODEL_OF: Record<string, string> = { exp: FAST, bud: FAST, pur: MODEL };
 const MAX_B64 = 9_000_000; // حوالي 6.5 ميجابايت للملف الأصلي
 
 Deno.serve(async (req) => {
@@ -50,7 +52,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: MODEL, max_tokens: 16000,
+        model: MODEL_OF[kind] || MODEL, max_tokens: kind === 'pur' ? 16000 : 4000,
         messages: [{ role: 'user', content: [part, { type: 'text', text: PROMPT[kind] }] }],
       }),
     });
