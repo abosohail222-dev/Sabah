@@ -217,7 +217,8 @@ const LS='kafid_pro_v1',ALL='__all';
 /* ====== ضع هنا بيانات مشروعك من Supabase (Settings ثم API). اتركها فارغة لتعمل النسخة المحلية القديمة. ====== */
 const SB_URL='https://vyzbjryudtdrhowpdtlx.supabase.co',SB_KEY='sb_publishable_ZPSa3R1OGTpuSqJR2jVCzg_7OFfuQBN';
 const SBON=!!(SB_URL&&SB_KEY)||!!window.__KAFID_DB;
-let S,br,yr=2026,mi=9,pg='home',showAdd=false,_c=0,msg='';
+const NOWD=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');return{y:+p[0],m:+p[1]-1,d:+p[2],iso:p.join('-')}};
+let S,br,yr=NOWD().y,mi=NOWD().m,pg='home',showAdd=false,_c=0,msg='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{v=parseFloat(v);return isNaN(v)?0:v};
@@ -1157,7 +1158,7 @@ async function act(s){
  if(a==='etab'){ETAB=x;return render()}
  if(a==='trK'){TRD=null;TRK=x;return render()}
  if(a==='xlItems')return xlItems();
- if(a==='addDay'){const L=M.days[M.days.length-1],d=L?String(Math.min(28,+L.d.slice(8)+1)).padStart(2,'0'):'01';M.days.push({d:today()+d})}
+ if(a==='addDay'){const N=NOWD(),L=M.days[M.days.length-1];let dd;if(N.y===yr&&N.m===mi&&!M.days.some(x=>x.d===N.iso))dd=N.iso;else dd=today()+(L?String(Math.min(new Date(yr,mi+1,0).getDate(),+String(L.d).slice(8)+1)).padStart(2,'0'):'01');M.days.push({d:dd});M.days.sort((a,b)=>String(a.d).localeCompare(String(b.d)))}
  else if(a==='delDay')M.days.splice(+x,1);
  else if(a==='addInv')M.inv.push({d:today()+'01',no:'',sup:'',t:'food',hi:ETAB==='hi',tot:0,tax:0});
  else if(a==='delInv')M.inv.splice(+x,1);

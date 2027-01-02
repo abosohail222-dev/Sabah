@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
     const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
     // المفتاح من Google AI Studio: باسم GEMINI_API_KEY، أو لو اتحط بالغلط باسم ANTHROPIC_API_KEY وهو مفتاح Gemini (بيبدأ بـ AIza)
     const alt = Deno.env.get('ANTHROPIC_API_KEY');
-    const key = Deno.env.get('GEMINI_API_KEY') || (alt && alt.trim().startsWith('AIza') ? alt.trim() : undefined);
+    const key = Deno.env.get('GEMINI_API_KEY')?.trim() || (alt && !alt.trim().startsWith('sk-ant') ? alt.trim() : undefined);
     if (!key) return json({ error: 'مفتاح Gemini مش متسجل على السيرفر (GEMINI_API_KEY).' }, 500);
 
     const T0 = Date.now();
