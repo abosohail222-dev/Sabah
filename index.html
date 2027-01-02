@@ -810,6 +810,14 @@ async function apiRead(file,kind){
  return{list:normRes(parseJson((j.content||[]).map(c=>c.text||'').join(''))),warn:'',pages:0};
 }
 async function fnRead(file,kind){
+ // زي تويستينو: الصور بتترفع على الـ storage الأول (أسرع وأضمن من الجوال)، والدالة بتقراها من هناك
+ if(BID[br]){try{const L=file._reads&&file._reads.length?file._reads:[file._read||file],paths=[];
+  setStep('رفع الفاتورة…');
+  for(const x of L){if(x.size>6.5e6)throw{skip:1};const p=BID[br]+'/r'+uid()+Math.random().toString(36).slice(2,6);await DB.upload(p,x);paths.push(p)}
+  setStep('قراءة الفاتورة على السيرفر…');
+  const r=await DB.fn('read-invoice',{kind,mime:(L[0].type||'image/jpeg'),paths});
+  return{list:normRes(parseJson(r.text||'')),warn:'',pages:paths.length};
+ }catch(e){if(!e||!e.skip)throw e}}
  setStep('تجهيز الملف…');
  if((file.type||'').startsWith('image/')&&file.size>1.5e6){
   try{const bm=await createImageBitmap(file),k=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);file=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85))}catch(e){}

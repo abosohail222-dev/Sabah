@@ -25,6 +25,11 @@ const DEADLINE_MS = 75_000; // حد Supabase 150 ثانية
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const within = <T>(p: Promise<T>, ms: number, what: string): Promise<T> => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('اتأخر في: ' + what)), ms))]);
 let STAGE = '';
+const toB64 = (u8: Uint8Array) => {
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(s);
+};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -50,11 +55,25 @@ Deno.serve(async (req) => {
     if (!allowed) return json({ error: 'غير مسموح لك بقراءة الفواتير' }, 403);
 
     STAGE = 'استلام الملف';
-    const { kind, mime, data, files } = await within(req.json(), 20_000, STAGE);
+    const { kind, mime, data, files, paths } = await within(req.json(), 20_000, STAGE);
+    console.log('stage body', Date.now() - T0);
+    let fl = files;
+    // الطريقة الجديدة (زي تويستينو): الصور مرفوعة على bucket invoices، والدالة بتقراها من هناك بصلاحيات المستخدم (RLS)
+    if (Array.isArray(paths) && paths.length) {
+      STAGE = 'فتح الملف المرفوع';
+      fl = [];
+      for (const p of paths.slice(0, 10)) {
+        if (typeof p !== 'string' || !/^[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,64}$/.test(p)) return json({ error: 'مسار الملف غلط' }, 400);
+        const { data: blob, error } = await within(caller.storage.from('invoices').download(p), 20_000, STAGE);
+        if (error || !blob) return json({ error: 'تعذّر فتح الملف المرفوع: ' + (error?.message ?? '') }, 404);
+        fl.push({ mime: blob.type && blob.type !== 'application/octet-stream' ? blob.type : (mime || 'image/jpeg'), data: toB64(new Uint8Array(await blob.arrayBuffer())) });
+      }
+      console.log('stage download', fl.length, Date.now() - T0);
+    }
     STAGE = 'Gemini';
     if (!PROMPT[kind]) return json({ error: 'نوع غير معروف' }, 400);
     // ملف واحد (mime + data) أو كذا ملف (files: [{mime, data}]) يتقروا مع بعض كمستند واحد
-    const list: { mime: string; data: string }[] = Array.isArray(files) ? files.slice(0, 10) : [{ mime, data }];
+    const list: { mime: string; data: string }[] = Array.isArray(fl) ? fl.slice(0, 10) : [{ mime, data }];
     if (!list.length || list.some((x) => typeof x?.data !== 'string' || !x.data)) return json({ error: 'الملف فاضي' }, 400);
     if (list.reduce((a, x) => a + x.data.length, 0) > MAX_B64) return json({ error: 'الملفات كبيرة جداً (الحد حوالي 6 ميجابايت للكل)' }, 413);
     if (list.some((x) => !/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(String(x.mime)))) return json({ error: 'نوع الملف مش مدعوم. ارفع صور أو PDF.' }, 400);
