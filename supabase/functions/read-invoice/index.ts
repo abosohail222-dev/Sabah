@@ -17,11 +17,11 @@ const PROMPT: Record<string, string> = {
   bud: `أنت تقرأ تقرير تسوية/موازنة (Reconciliation) مطبوع من جهاز نقاط البيع (الشبكة/مدى) لفرع كافيه. التقرير مقسم أقسام حسب نوع البطاقة: مدى MADA، فيزا VISA، ماستركارد MASTERCARD، أمريكان إكسبريس AMERICAN EXPRESS، ديسكفر DISCOVER، مايسترو MAESTRO، الشبكة الخليجية GCCNET، يونيون باي UNIONPAY، JCB وغيرها. القسم المكتوب فيه <NO TRANSACTIONS> أو «لا يوجد عمليات» قيمته صفر.\nمهم جداً: أرقام كل نوع بطاقة متكررة في التقرير أكتر من مرة (قسم «خادم مدى / mada HOST» فيه TOTALS، وقسم «جهاز نقاط البيع / POS TERMINAL» فيه TOTALS بنفس الرقم، وقسم «تفاصيل جهاز نقاط البيع / POS TERMINAL DETAILS» فيه P/OR بنفس الرقم). خد رقم «المجاميع / TOTALS» مرة واحدة بس لكل نوع بطاقة (من قسم mada HOST، ولو مش موجود خده من POS TERMINAL)، وماتجمعش المكرر.\nلو فيه أكتر من صورة أو ملف: لو دي أجزاء أو صفحات من نفس الإيصال (نفس رقم الجهاز ونفس وقت الطباعة) اعتبرهم إيصال واحد وماتكررش نوع بطاقة ظهر في جزءين. لو إيصالات لأجهزة مختلفة (رقم جهاز Terminal ID مختلف) رجّع كل إيصال لوحده.\nالتاريخ: تاريخ طباعة الإيصال المكتوب في آخره أو أوله.\nالشكل المطلوب (القيم للتوضيح فقط):\n{"receipts":[{"terminal":"رقم الجهاز لو ظاهر","date":"2026-01-15","time":"23:50","schemes":{"mada":5000.00,"visa":750.00,"mastercard":120.50,"amex":0,"other":0}}],"label":"مدى + فيزا + ماستر"}\nحيث كل رقم في schemes هو TOTALS لنوع البطاقة ده (مرة واحدة). أي نوع بطاقة غير المذكورين ضيفه على other.\n${RULES}`,
 };
 // زي تويستينو: الفواتير بموديل lite الأول (أسرع بكتير)، والموازنة بالموديل العادي علشان الدقة
-const MODELS_EXP = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'].filter(Boolean) as string[])];
-const MODELS_BUD = [...new Set(['gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash'])];
-const ATTEMPT_MS = 25_000;
+const MODELS_EXP = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean) as string[])];
+const MODELS_BUD = [...new Set(['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
+const ATTEMPT_MS = 20_000;
 const MAX_B64 = 9_000_000; // حوالي 6.5 ميجابايت للملف الأصلي
-const DEADLINE_MS = 130_000; // حد Supabase 150 ثانية
+const DEADLINE_MS = 100_000; // حد Supabase 150 ثانية
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 Deno.serve(async (req) => {
@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
         const left = DEADLINE_MS - (Date.now() - t0);
         if (left < 12_000) break;
         const ac = new AbortController();
-        const tm = setTimeout(() => ac.abort(), Math.min(model.includes('lite') ? ATTEMPT_MS : 40_000, left - 5_000));
+        const tm = setTimeout(() => ac.abort(), Math.min(model.includes('lite') ? ATTEMPT_MS : 35_000, left - 5_000));
         const ta = Date.now();
         let st = 0, t = '';
         try {
@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
           st = -1;
         } finally { clearTimeout(tm); }
         seen.push(`${model}:${st === -1 ? 'timeout' : st}:${Math.round((Date.now() - ta) / 1000)}s`);
+        console.log('attempt', kind, seen[seen.length - 1], list.map((x) => x.mime + ':' + Math.round(x.data.length / 1024) + 'KB').join(','));
         if (st >= 200 && st < 300) {
           let j: any = {};
           try { j = JSON.parse(t); } catch { /* */ }

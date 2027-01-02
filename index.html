@@ -184,6 +184,22 @@ label.dlb{display:inline-flex;flex-direction:column;gap:2px;cursor:pointer;paddi
 @media print{.zm,.lu{display:none}}
 .wrap{max-width:none!important;padding:10px 12px!important}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tabs button{font-weight:700}td.lk{background:#f3efe9;color:#5c4a3a}
+#scanov{position:fixed;inset:0;z-index:10000;background:#000c;display:flex;align-items:center;justify-content:center;direction:rtl}
+#scanov .scbox{background:#fff;border-radius:16px;padding:12px;max-width:96vw;max-height:96vh;display:flex;flex-direction:column;gap:8px;align-items:center}
+#scanov .sctop{text-align:center}
+#scanov .sctop small{display:block;color:#555}
+#scanov .scstage{position:relative;touch-action:none;direction:ltr}
+#scanov canvas,#scanov svg{position:absolute;left:0;top:0}
+#scanov svg{pointer-events:none}
+#scanov [data-h]{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#2f9e44cc;border:3px solid #fff;box-shadow:0 0 0 2px #2f9e44;touch-action:none;cursor:grab}
+#scanov .scbtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#scanov .scbtn label.more{border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;background:#1864ab;color:#fff}
+#scanov .scbtn button{border:0;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer}
+#scanov .ok{background:#2f9e44;color:#fff}
+#scanov .raw{background:#e9ecef}
+#scanov .no{background:#ffe3e3;color:#c92a2a}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:9999;background:#2b8a3e;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 24px #0004;max-width:90vw;display:none;text-align:center}
+#toast.warn{background:#c92a2a}
 </style>
 </head>
 <body>
@@ -376,7 +392,7 @@ function pgExp(){
  if(br===ALL)return ph('🧾 المصروفات والفواتير')+needBr();
  const M=mo(br,yr,mi),m=calc1(br,yr,mi),sel=(i,f,a)=>`<select data-b="v:${i}:${f}">${a.map(([v,t,on])=>`<option value="${v}"${on?' selected':''}>${t}</option>`).join('')}</select>`;
  const NO=ETAB!=='hi',typC=(v,i)=>`${sel(i,'t',[['food','غذائية',v.t==='food'],['petty','غير غذائية',v.t==='petty']])}${v.t==='food'?'':`<input class="catin" list="catlist" data-cat="${i}" value="${esc(v.cat||'')}" placeholder="التصنيف…"${v.cat?'':' style="border-color:#b5653f"'}>`}`;
- const rows=M.inv.map((v,i)=>(!!v.hi)!==(ETAB==='hi')?'':NO?`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${typC(v,i)}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`:`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:no`,v.no,'text')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${sel(i,'t',[['food','غذائية',v.t==='food'],['petty','غير غذائية',v.t==='petty']])}${v.cl?'<small>🤖 تصنيف تلقائي</small>':''}${v.t==='food'?'':`<input class="catin" list="catlist" data-cat="${i}" value="${esc(v.cat||'')}" placeholder="التصنيف…"${v.cat?'':' style="border-color:#b5653f"'}>`}</td><td>${sel(i,'hi',[['1','بفاتورة',v.hi],['0','بدون فاتورة',!v.hi]])}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td>${IN(`v:${i}:tax`,v.tax)}</td><td>${V(fmt(num(v.tot)-num(v.tax)))}</td><td>${v.t==='food'?IN(`v:${i}:paid`,v.paid)+`<small>${VS(has(v.paid)?'':'فاضي = أصل الفاتورة')}</small>`:'—'}</td><td>${v.hi?(v._busy?'⏳ جارٍ قراءة الفاتورة… <b class="prog"></b><br><small class="step"></small>':(v.f?`<button class="back" data-act="view:${i}">📎 ${esc(v.fn||'عرض')}</button> `:'')+`<label class="ck">⬆ ${v.f?'استبدال':'رفع'} ملف<input type="file" accept="application/pdf,image/*" data-att="${i}" hidden></label> <label class="ck">📷 تصوير PDF<input type="file" accept="image/*" capture="environment" data-cam="${i}" hidden></label> ${VS(esc(chk(v)))}${v._err?`<div class="alert">${esc(v._err)}</div>`:''}`):'—'}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`).join('');
+ const rows=M.inv.map((v,i)=>(!!v.hi)!==(ETAB==='hi')?'':NO?`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${typC(v,i)}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`:`<tr><td>${IN(`v:${i}:d`,v.d,'date')}</td><td>${IN(`v:${i}:no`,v.no,'text')}</td><td>${IN(`v:${i}:sup`,v.sup,'text')}</td><td>${sel(i,'t',[['food','غذائية',v.t==='food'],['petty','غير غذائية',v.t==='petty']])}${v.cl?'<small>🤖 تصنيف تلقائي</small>':''}${v.t==='food'?'':`<input class="catin" list="catlist" data-cat="${i}" value="${esc(v.cat||'')}" placeholder="التصنيف…"${v.cat?'':' style="border-color:#b5653f"'}>`}</td><td>${sel(i,'hi',[['1','بفاتورة',v.hi],['0','بدون فاتورة',!v.hi]])}</td><td>${IN(`v:${i}:tot`,v.tot)}</td><td>${IN(`v:${i}:tax`,v.tax)}</td><td>${V(fmt(num(v.tot)-num(v.tax)))}</td><td>${v.t==='food'?IN(`v:${i}:paid`,v.paid)+`<small>${VS(has(v.paid)?'':'فاضي = أصل الفاتورة')}</small>`:'—'}</td><td>${v.hi?(v._busy?'⏳ جارٍ قراءة الفاتورة… <b class="prog"></b><br><small class="step"></small>':(v.f?`<button class="back" data-act="view:${i}">📎 ${esc(v.fn||'عرض')}</button> `:'')+`<label class="ck">⬆ ${v.f?'استبدال':'رفع'} ملف<input type="file" accept="application/pdf,image/*" multiple data-att="${i}" hidden></label> <label class="ck">📷 تصوير PDF<input type="file" accept="image/*" capture="environment" data-cam="${i}" hidden></label> ${VS(esc(chk(v)))}${v._err?`<div class="alert">${esc(v._err)}</div>`:''}`):'—'}</td><td><button class="del" data-act="delInv:${i}">🗑</button></td></tr>`).join('');
  const h=NO?TH('التاريخ')+TH('البيان')+TH('النوع والتصنيف')+TH('المبلغ','a')+TH(''):TH('التاريخ')+TH('رقم الفاتورة')+TH('اسم المورد')+TH('النوع')+TH('الفاتورة')+TH('أصل الفاتورة (بالضريبة)','a')+TH('الضريبة','d')+TH('المبلغ بدون الضريبة','b')+TH('المبلغ الفعلي','e')+TH('المرفق (يُقرأ تلقائياً)')+TH('');
  return `<datalist id="catlist">${ECATS().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`+ph(`🧾 المصروفات: ${AR[mi]} ${yr}`,(ETAB==='hi'?`<label class="pick">📷 تصوير فاتورة جديدة<input type="file" accept="image/*" capture="environment" data-camnew hidden></label> `:'')+btn('addInv',ETAB==='hi'?'＋ إضافة فاتورة':'＋ إضافة مصروف')+' '+btn('xlInv','⬇ Excel')+' ')+tabsH(ETAB,[['hi',['etab',`🧾 مصروفات بفاتورة (${M.inv.filter(v=>v.hi).length})`]],['no',['etab',`💵 مصروفات بدون فاتورة (${M.inv.filter(v=>!v.hi).length})`]]])+scanPanel(M)+`<div class="g4">${[['غذائية بفاتورة','fi'],['غذائية بدون فاتورة','fn'],['غير غذائية بفاتورة','pi'],['غير غذائية بدون فاتورة','pn']].map(([n,k])=>bx(n,money(m.ex[k]),undefined,k[0]==='f'?'#2f9e44':'#e8590c','🧾')).join('')}${bx('الإجمالي',money(m.exT),undefined,'#5f3dc4','💳')}</div><div class="card"><p class="hint">${NO?'مصروفات بدون فاتورة: التاريخ والبيان والنوع والمبلغ بس (مفيش رقم فاتورة ولا ضريبة). الغذائية بتروح تكلفة المبيعات، وغير الغذائية اختار لها تصنيف.</p><p class="hint" hidden>':''}عند رفع فاتورة (PDF أو صورة) على سطر "بفاتورة" تُقرأ بواسطة Claude وتُعبّأ كل بيانات الفاتورة (التاريخ والرقم والمورد والإجمالي والضريبة). إذا احتوى الملف على أكثر من فاتورة يُنشأ سطر مستقل لكل فاتورة. راجع الأرقام قبل الاعتماد، وكلها قابلة للتعديل. المصروفات الغذائية بتروح تكلفة المبيعات على طول، وغير الغذائية اختار لها تصنيف (أي تصنيف جديد تكتبه بيتحفظ وتلاقيه بعد كده في القائمة) وكل تصنيف بيظهر بند لوحده في قائمة الدخل. في الفواتير الغذائية: «أصل الفاتورة» هو المكتوب في الفاتورة، و«المبلغ الفعلي» هو اللي اتدفع فعلاً وهو اللي بيترحّل لتكلفة المبيعات في قائمة الدخل؛ لو سبته فاضي بيتحسب أصل الفاتورة. <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p>${KEYUI()}${TB(h,rows.trim()?rows:`<tr><td colspan="${NO?5:11}">${ETAB==='hi'?'لا توجد فواتير.':'لا توجد مصروفات بدون فاتورة.'}</td></tr>`)}</div>`;
 }
@@ -398,7 +414,7 @@ function pgBuy(){
  const M=mo(br,yr,mi),P=calc1(br,yr,mi).pur,tot=P.bean+P.kit+P.wh;
  const g=t=>{const a=IT(br).filter(i=>i.t===t);return`<tr class="gr"><td colspan="6">${TYP[t][1]} ${TYP[t][0]}: ${V(money(P[t]))}</td></tr>`+a.map(it=>{const s=srow(br,yr,mi,it);return`<tr><td><b>${esc(it.n)}</b><small>${esc(it.u)}</small></td><td>${IN(`i:${it.id}:p`,it.p)}</td><td>${V(money(s.P))}</td><td>${IN(`s:${it.id}:p`,s.pm||'')}</td><td>${V(fq(s.pq))}</td><td>${V(money(s.pv))}</td><td><button class="del" data-act="delItem:${it.id}">🗑</button></td></tr>`}).join('')};
  const inv=M.pur.map((v,i)=>`<div class="card"><div class="pt"><b>${TYP[v.t][1]} ${esc(v.sup||'—')} · ${esc(v.d)}${v.no?' · رقم '+esc(v.no):''} ${v.cost?'<span class="tag">تكلفة فقط</span>':''}</b><span>${money(v.total)} <small>(ضريبة ${money(v.tax)})</small> ${v.f?`<button class="back" data-act="viewP:${i}">📎</button>`:''} <button class="del" data-act="delPur:${i}">🗑</button></span></div>${v.cost?'':TB(TH('الصنف')+TH('الكمية','a')+TH('الوحدة')+TH('الإجمالي شامل الضريبة','b'),v.lines.map(l=>`<tr><td>${esc(l.n)}</td><td>${fq(l.q)}</td><td>${esc(l.u)}</td><td>${money(l.a)}</td></tr>`).join(''))}</div>`).join('');
- return ph(`📦 المخزون: ${AR[mi]} ${yr}`,V(money(tot),'pos')+' '+btn('xlBuy','⬇ Excel')+' ')+`<div class="card wr"><h3>⬆ رفع فاتورة للمخزون</h3><div class="fm"><select id="pt"><option value="bean">فاتورة بن</option><option value="wh">فاتورة أصناف المستودع</option><option value="kit">فاتورة منتجات المطبخ</option></select><label class="pick">⬆ اختيار الفاتورة (PDF أو صورة)<input type="file" accept="application/pdf,image/*" data-pur hidden></label></div><p class="hint">تُقرأ كل الفواتير داخل الملف (حتى لو كان فيه أكثر من فاتورة)، وتظهر واحدة تلو الأخرى للمراجعة والاعتماد: البنود والكميات والتكلفة شاملة الضريبة. لا تُضاف الفاتورة إلا إذا ساوى مجموع بنودها مبلغ الفاتورة. <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p>${KEYUI()}</div>${costForm()}${draft?draftUI():''}${inv?`<h3 style="color:#14121f;margin:6px 4px">🧾 فواتير المخزون المعتمدة</h3>${inv}`:''}<div class="card"><h3>📦 إجمالي مشتريات المخزون حسب الصنف</h3><p class="hint">القيمة = قيمة الفواتير + (الكمية اليدوية × سعر الشهر). سعر الشهر = متوسط تكلفة الوحدة شاملة الضريبة من الفواتير، وإلا آخر سعر فاتورة، وإلا السعر الأساسي.</p>${TB(TH('الصنف')+TH('السعر الأساسي')+TH('سعر الشهر','e')+TH('مشتريات يدوية (الكمية)','b')+TH('كمية الفواتير','b')+TH('القيمة','e')+TH(''),g('bean')+g('wh')+g('kit'))}${itemForm()}</div>`;
+ return ph(`📦 المخزون: ${AR[mi]} ${yr}`,V(money(tot),'pos')+' '+btn('xlBuy','⬇ Excel')+' ')+`<div class="card wr"><h3>⬆ رفع فاتورة للمخزون</h3><div class="fm"><select id="pt"><option value="bean">فاتورة بن</option><option value="wh">فاتورة أصناف المستودع</option><option value="kit">فاتورة منتجات المطبخ</option></select><label class="pick">⬆ اختيار الفاتورة (PDF أو صورة)<input type="file" accept="application/pdf,image/*" multiple data-pur hidden></label></div><p class="hint">تُقرأ كل الفواتير داخل الملف (حتى لو كان فيه أكثر من فاتورة)، وتظهر واحدة تلو الأخرى للمراجعة والاعتماد: البنود والكميات والتكلفة شاملة الضريبة. لا تُضاف الفاتورة إلا إذا ساوى مجموع بنودها مبلغ الفاتورة. <button class="back" data-act="diag">🔍 فحص القراءة الآلية</button></p>${KEYUI()}</div>${costForm()}${draft?draftUI():''}${inv?`<h3 style="color:#14121f;margin:6px 4px">🧾 فواتير المخزون المعتمدة</h3>${inv}`:''}<div class="card"><h3>📦 إجمالي مشتريات المخزون حسب الصنف</h3><p class="hint">القيمة = قيمة الفواتير + (الكمية اليدوية × سعر الشهر). سعر الشهر = متوسط تكلفة الوحدة شاملة الضريبة من الفواتير، وإلا آخر سعر فاتورة، وإلا السعر الأساسي.</p>${TB(TH('الصنف')+TH('السعر الأساسي')+TH('سعر الشهر','e')+TH('مشتريات يدوية (الكمية)','b')+TH('كمية الفواتير','b')+TH('القيمة','e')+TH(''),g('bean')+g('wh')+g('kit'))}${itemForm()}</div>`;
 }
 function pgStk(){
  if(br===ALL)return ph('✅ الجرد')+needBr();
@@ -563,7 +579,7 @@ function pgPur(){
  if(STAB==='items')return ph(`🛒 المخزون: بيانات الأصناف`,'')+TABS+pgItems(items);
  return ph(`🛒 المخزون: ${AR[mi]} ${yr}`,V(money(tot),'pos')+' ')+TABS+
  `<div class="sum"><div style="--c:#3e5468"><small>المشتريات بدون ضريبة</small>${V(money(tot))}</div><div style="--c:#8a6d3b"><small>الضريبة</small>${V(money(tax))}</div><div style="--c:#5c7c6b"><small>عدد الفواتير</small>${V(M.pur.length)}</div></div>`+
- `<div class="card wr"><h3>⬆ فاتورة مشتريات جديدة</h3><div class="fm"><label class="pick">📷 تصوير الفاتورة<input type="file" accept="image/*" capture="environment" data-camp hidden></label><label class="back">⬆ رفع ملف (PDF أو صورة)<input type="file" accept="application/pdf,image/*" data-pur hidden></label></div>${SCAN&&SCAN.mode==='pur'&&SCAN.M===M?`<div class="scanp">${SCAN.busy?'⏳ جارٍ تجهيز الصورة…':`📄 ${SCAN.pages.length} صفحة`} <label class="ck">➕ صوّر صفحة كمان<input type="file" accept="image/*" capture="environment" data-camp hidden></label> <button class="pick" data-act="scanDone"${SCAN.busy||!SCAN.pages.length?' disabled':''}>✔ خلّصت واقرا الفاتورة</button> <button class="back" data-act="scanNo">إلغاء</button></div>`:''}<p class="hint">الفاتورة بتتقري بالبنود (الصنف والكمية والسعر). راجع البنود واربط كل بند بصنف، أو سيبه يتعمل صنف جديد، وبعدين «اعتماد». تكلفة الأصناف بتتحسب <b>بدون ضريبة</b>، والمرفق بيتحفظ مع الفاتورة.</p></div>`+
+ `<div class="card wr"><h3>⬆ فاتورة مشتريات جديدة</h3><div class="fm"><label class="pick">📷 تصوير الفاتورة<input type="file" accept="image/*" capture="environment" data-camp hidden></label><label class="back">⬆ رفع ملف (PDF أو صورة)<input type="file" accept="application/pdf,image/*" multiple data-pur hidden></label></div>${SCAN&&SCAN.mode==='pur'&&SCAN.M===M?`<div class="scanp">${SCAN.busy?'⏳ جارٍ تجهيز الصورة…':`📄 ${SCAN.pages.length} صفحة`} <label class="ck">➕ صوّر صفحة كمان<input type="file" accept="image/*" capture="environment" data-camp hidden></label> <button class="pick" data-act="scanDone"${SCAN.busy||!SCAN.pages.length?' disabled':''}>✔ خلّصت واقرا الفاتورة</button> <button class="back" data-act="scanNo">إلغاء</button></div>`:''}<p class="hint">الفاتورة بتتقري بالبنود (الصنف والكمية والسعر). راجع البنود واربط كل بند بصنف، أو سيبه يتعمل صنف جديد، وبعدين «اعتماد». تكلفة الأصناف بتتحسب <b>بدون ضريبة</b>، والمرفق بيتحفظ مع الفاتورة.</p></div>`+
  (draft?draftUI():'')+(inv?`<h3 class="subh">🧾 فواتير المشتريات المعتمدة</h3>${inv}`:'');
 }
 
@@ -798,7 +814,10 @@ async function fnRead(file,kind){
  if((file.type||'').startsWith('image/')&&file.size>1.5e6){
   try{const bm=await createImageBitmap(file),k=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);file=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85))}catch(e){}
  }
- const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(file)});
+ const rd=x=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(x)});
+ if(file._reads&&file._reads.length){setStep('إرسال الصفحات للقراءة…');const files=[];for(const x of file._reads)files.push({mime:'image/jpeg',data:await rd(x)});const r=await DB.fn('read-invoice',{kind,files});return{list:normRes(parseJson(r.text||'')),warn:'',pages:files.length}}
+ if(file._read)file=file._read;
+ const b64=await rd(file);
  const mime=file.type||'application/pdf';
  if(b64.length>9e6)throw{code:'api_413',message:'الملف كبير (الحد حوالي 6 ميجابايت). صغّر الصورة أو قسّم الملف.'};
  setStep('إرسال الملف للقراءة على السيرفر…');
@@ -859,6 +878,148 @@ async function camJpeg(file){
  cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(bm,0,0,cv.width,cv.height);
  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));return{w:cv.width,h:cv.height,bytes:new Uint8Array(await b.arrayBuffer())};
 }
+/* ===== سكانر الفواتير: يلاقي الورقة لوحده، يقصها ويعدلها، يحسن الألوان، ويحفظها PDF ===== */
+const scanLoad=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('تعذّر فتح الصورة'));im.src=u});
+function scanDetect(img){
+ const W0=img.naturalWidth,H0=img.naturalHeight,k=Math.min(1,480/Math.max(W0,H0)),w=Math.max(8,Math.round(W0*k)),h=Math.max(8,Math.round(H0*k)),N=w*h,def=[[0,0],[W0,0],[W0,H0],[0,H0]];
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,w,h);
+ const D=cx.getImageData(0,0,w,h).data,l0=new Float32Array(N),s0=new Float32Array(N);for(let i=0;i<N;i++){const r=D[i*4],gg=D[i*4+1],b=D[i*4+2];l0[i]=r*.299+gg*.587+b*.114;s0[i]=Math.max(r,gg,b)-Math.min(r,gg,b)}
+ const blur=(a,R)=>{const t=new Float32Array(N),o=new Float32Array(N);for(let y=0;y<h;y++){let s=0,n=0;for(let x=-R;x<w;x++){if(x+R<w){s+=a[y*w+x+R];n++}if(x-R-1>=0){s-=a[y*w+x-R-1];n--}if(x>=0)t[y*w+x]=s/n}}for(let x=0;x<w;x++){let s=0,n=0;for(let y=-R;y<h;y++){if(y+R<h){s+=t[(y+R)*w+x];n++}if(y-R-1>=0){s-=t[(y-R-1)*w+x];n--}if(y>=0)o[y*w+x]=s/n}}return o};
+ const L=blur(l0,2),Sa=blur(s0,2),E=new Float32Array(N);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x,gx=L[i+1]-L[i-1],gy=L[i+w]-L[i-w],sx=Sa[i+1]-Sa[i-1],sy=Sa[i+w]-Sa[i-w];E[i]=Math.hypot(gx,gy)+.8*Math.hypot(sx,sy)}
+ const srt=Float32Array.from(E).sort(),p99=srt[Math.floor(N*.99)]||1,nz=srt[Math.floor(N*.5)]||.5,T=Math.max(4,p99*.28),Ts=Math.max(3,nz*4,p99*.1);
+ const C=[];
+ // (أ) أكبر مساحة فاتحة (الورقة) بعتبات مختلفة، بشرط ما تكونش لازقة في حواف الصورة كلها
+ const g=new Uint8Array(N),hist=new Array(256).fill(0);for(let i=0;i<N;i++){const v=Math.min(255,Math.max(0,(L[i]-.6*Sa[i])|0));g[i]=v;hist[v]++}
+ let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,otsu=128;
+ for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;otsu=t}}
+ const seen=new Uint8Array(N),st=new Int32Array(N);
+ for(const th of [otsu,otsu+12,otsu+25,otsu-12]){if(th<20||th>245)continue;seen.fill(0);let bc=null,bn=0,bb=0;
+  for(let q0=0;q0<N;q0++){if(seen[q0]||g[q0]<=th)continue;let sp=0,n=0,bd=0;st[sp++]=q0;seen[q0]=1;const pts=[];
+   while(sp){const p=st[--sp];n++;pts.push(p);const x=p%w,y=(p/w)|0;if(x===0||y===0||x===w-1||y===h-1)bd++;
+    if(x>0&&!seen[p-1]&&g[p-1]>th){seen[p-1]=1;st[sp++]=p-1}if(x<w-1&&!seen[p+1]&&g[p+1]>th){seen[p+1]=1;st[sp++]=p+1}
+    if(y>0&&!seen[p-w]&&g[p-w]>th){seen[p-w]=1;st[sp++]=p-w}if(y<h-1&&!seen[p+w]&&g[p+w]>th){seen[p+w]=1;st[sp++]=p+w}}
+   if(n>bn){bn=n;bc=pts;bb=bd}}
+  if(!bc||bn<N*.06||bb>(w+h)*.6)continue;
+  let tl,tr,br2,bl,a1=1e9,a2=-1e9,a3=-1e9,a4=1e9;
+  for(const p of bc){const x=p%w,y=(p/w)|0,s=x+y,d=x-y;if(s<a1){a1=s;tl=[x,y]}if(s>a3){a3=s;br2=[x,y]}if(d>a2){a2=d;tr=[x,y]}if(d<a4){a4=d;bl=[x,y]}}
+  C.push([tl,tr,br2,bl])}
+ // (ب) من كل حافة للصورة لجوه: أول حافة قوية، وبعدين خط مستقيم (RANSAC) لكل جنب
+ const side=(nS,len,at)=>{const P=[];for(let j=0;j<nS;j++){const u=(j+.5)/nS;let mx=0;const lim=Math.floor(len*.48);for(let t=1;t<lim;t++){const e=at(u,t);if(e>mx)mx=e}if(mx<Math.max(3,nz*5))continue;const th=Math.max(nz*5,3,mx*.22);for(let t=1;t<lim;t++){if(at(u,t)>=th){let pk=t,pv=at(u,t);const te=Math.min(lim,t+Math.max(3,len*.025));for(let z=t;z<te;z++){const e=at(u,z);if(e>pv){pv=e;pk=z}}P.push([u,pk]);break}}}return P};
+ const at=(x,y)=>E[Math.min(h-1,Math.max(0,y|0))*w+Math.min(w-1,Math.max(0,x|0))];
+ const pl=side(70,w,(u,t)=>at(t,u*h)).map(([u,t])=>[t,u*h]),pr=side(70,w,(u,t)=>at(w-1-t,u*h)).map(([u,t])=>[w-1-t,u*h]),pt=side(70,h,(u,t)=>at(u*w,t)).map(([u,t])=>[u*w,t]),pb=side(70,h,(u,t)=>at(u*w,h-1-t)).map(([u,t])=>[u*w,h-1-t]);
+ const fit=P=>{if(P.length<12)return null;let bst=null,bi=0;for(let it=0;it<160;it++){const a=P[(Math.random()*P.length)|0],b=P[(Math.random()*P.length)|0];if(a===b)continue;const nx=b[1]-a[1],ny=a[0]-b[0],nn=Math.hypot(nx,ny);if(!nn)continue;let c=0;for(const p of P)if(Math.abs((p[0]-a[0])*nx+(p[1]-a[1])*ny)/nn<2.2)c++;if(c>bi){bi=c;bst=[a,b]}}if(!bst||bi<P.length*.35||bi<10)return null;return bst};
+ const X=(A,B)=>{if(!A||!B)return null;const[[x1,y1],[x2,y2]]=A,[[x3,y3],[x4,y4]]=B,d=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(d)<1e-6)return null;const a=x1*y2-y1*x2,b=x3*y4-y3*x4;return[(a*(x3-x4)-(x1-x2)*b)/d,(a*(y3-y4)-(y1-y2)*b)/d]};
+ {const f4=[fit(pl),fit(pr),fit(pt),fit(pb)],Ll=f4[0]||[[0,0],[0,h]],Lr=f4[1]||[[w-1,0],[w-1,h]],Lt=f4[2]||[[0,0],[w,0]],Lb=f4[3]||[[0,h-1],[w,h-1]],q=f4.filter(Boolean).length<2?[null]:[X(Lt,Ll),X(Lt,Lr),X(Lb,Lr),X(Lb,Ll)];if(q.every(p=>p&&p[0]>-w*.05&&p[0]<w*1.05&&p[1]>-h*.05&&p[1]<h*1.05))C.push(q.map(([x,y])=>[Math.min(w,Math.max(0,x)),Math.min(h,Math.max(0,y))]))}
+ // تقييم: كل جنب لازم يمشي على حافة حقيقية
+ const conv=q=>{let s=0;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],c=q[(i+2)%4],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(!s)s=Math.sign(z);else if(Math.sign(z)!==s)return false}return true};
+ let bestQ=null,bestS=0;
+ for(const q of C){const area=Math.abs(q.reduce((s,[x,y],i)=>{const[x2,y2]=q[(i+1)%4];return s+x*y2-x2*y},0))/2;if(area<N*.12||area>N*.985||!conv(q))continue;
+  let sup=0,mn=1;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],ln=Math.hypot(b[0]-a[0],b[1]-a[1]);if(ln<w*.08){mn=0;break}const nx=-(b[1]-a[1])/ln,ny=(b[0]-a[0])/ln;let ok=0,n=0;
+   for(let t=.08;t<=.92;t+=.02){const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;if(x<2||y<2||x>w-3||y>h-3){n++;ok++;continue}let m=0;for(let d=-2;d<=2;d++)m=Math.max(m,at(x+nx*d,y+ny*d));n++;if(m>=Ts)ok++}
+   const f=ok/n;sup+=f/4;mn=Math.min(mn,f)}
+  const sc=sup*(mn>.45?1:.3)*(.7+.3*Math.sqrt(area/N));if(sc>bestS){bestS=sc;bestQ=q}}
+ if(!bestQ||bestS<.5)return{q:def,auto:false};
+ return{q:bestQ.map(([x,y])=>[x/k,y/k]),auto:true};
+}
+function scanHomo(src,dst){// يحسب تحويل من نقاط dst (المستطيل) إلى src (الورقة)
+ const A=[],B=[];for(let i=0;i<4;i++){const[x,y]=dst[i],[u,v]=src[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);B.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);B.push(v)}
+ for(let c=0;c<8;c++){let m=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];[B[c],B[m]]=[B[m],B[c]];const p=A[c][c]||1e-12;for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/p;if(!f)continue;for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];B[r]-=f*B[c]}}
+ return B.map((b,i)=>b/A[i][i]);
+}
+async function scanProcess(img,q){
+ const dd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let W=Math.max(dd(q[0],q[1]),dd(q[3],q[2])),H=Math.max(dd(q[0],q[3]),dd(q[1],q[2]));
+ const sc=Math.min(1,2000/Math.max(W,H));W=Math.max(50,Math.round(W*sc));H=Math.max(50,Math.round(H*sc));
+ const W0=img.naturalWidth,H0=img.naturalHeight,ks=Math.min(1,3200/Math.max(W0,H0)),sw=Math.round(W0*ks),sh=Math.round(H0*ks);
+ const cv=document.createElement('canvas');cv.width=sw;cv.height=sh;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0,sw,sh);
+ const D=cx.getImageData(0,0,sw,sh).data;
+ // قص بسيط لجوه علشان مايفضلش خط من الخلفية على الحواف
+ const mx=W*.008,my=H*.008,Hm=scanHomo(q.map(([x,y])=>[x*ks,y*ks]),[[-mx,-my],[W+mx,-my],[W+mx,H+my],[-mx,H+my]]);
+ const R=new Uint8ClampedArray(W*H*3),O=new Float32Array(W*H);
+ for(let y=0;y<H;y++){for(let x=0;x<W;x++){const z=Hm[6]*x+Hm[7]*y+1,u=(Hm[0]*x+Hm[1]*y+Hm[2])/z,v=(Hm[3]*x+Hm[4]*y+Hm[5])/z,o=y*W+x;
+  const x0=Math.floor(u),y0=Math.floor(v);if(x0<0||y0<0||x0>=sw-1||y0>=sh-1){R[o*3]=R[o*3+1]=R[o*3+2]=255;O[o]=255;continue}const fx=u-x0,fy=v-y0,p=(y0*sw+x0)*4,p2=p+sw*4;
+  for(let c=0;c<3;c++)R[o*3+c]=D[p+c]*(1-fx)*(1-fy)+D[p+4+c]*fx*(1-fy)+D[p2+c]*(1-fx)*fy+D[p2+4+c]*fx*fy;
+  O[o]=R[o*3]*.299+R[o*3+1]*.587+R[o*3+2]*.114}
+  if(y%200===0)await new Promise(r=>setTimeout(r,0))}
+ // الخلفية = أفتح لون حوالين كل نقطة (بيشيل الظل والإضاءة) وبعدين تبييض الورقة وتغميق الكتابة مع الحفاظ على الألوان (الأختام والشعارات)
+ const r=Math.max(10,Math.round(Math.max(W,H)/40)),sw2=Math.ceil(W/r),sh2=Math.ceil(H/r),BG=new Float32Array(sw2*sh2);
+ for(let by=0;by<sh2;by++)for(let bx=0;bx<sw2;bx++){const hs=new Uint32Array(64);let n=0;for(let y=by*r;y<Math.min(H,by*r+r);y+=2)for(let x=bx*r;x<Math.min(W,bx*r+r);x+=2){hs[O[y*W+x]>>2]++;n++}let c=0,t=n*.9,v=63;for(let i=0;i<64;i++){c+=hs[i];if(c>=t){v=i;break}}BG[by*sw2+bx]=v*4+2}
+ const BG2=new Float32Array(sw2*sh2);for(let y=0;y<sh2;y++)for(let x=0;x<sw2;x++){let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=Math.min(sh2-1,Math.max(0,y+dy)),xx=Math.min(sw2-1,Math.max(0,x+dx));m=Math.max(m,BG[yy*sw2+xx])}BG2[y*sw2+x]=m}
+ const bgAt=(x,y)=>{const fx=Math.min(sw2-1.001,Math.max(0,x/r-.5)),fy=Math.min(sh2-1.001,Math.max(0,y/r-.5)),x0=fx|0,y0=fy|0,ax=fx-x0,ay=fy-y0,x1=Math.min(sw2-1,x0+1),y1=Math.min(sh2-1,y0+1);return BG2[y0*sw2+x0]*(1-ax)*(1-ay)+BG2[y0*sw2+x1]*ax*(1-ay)+BG2[y1*sw2+x0]*(1-ax)*ay+BG2[y1*sw2+x1]*ax*ay};
+ const LUT=new Uint8ClampedArray(512);for(let i=0;i<512;i++){let v=i/2/255;v=(v-.1)/(.96-.1);v=v<0?0:v>1?1:v;v=Math.pow(v,1.9);LUT[i]=Math.round(v*255)}
+ // توازن الأبيض: لون الورقة يبقى أبيض حتى لو الإضاءة صفرا
+ const WB=[0,0,0];let wn=0;for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const o=y*W+x;if(O[o]>=bgAt(x,y)*.92){WB[0]+=R[o*3];WB[1]+=R[o*3+1];WB[2]+=R[o*3+2];wn++}}const wl=wn?(WB[0]*.299+WB[1]*.587+WB[2]*.114)/wn:1,wb=WB.map(v=>wn&&v?Math.min(1.6,Math.max(.6,wl/(v/wn))):1);
+ const out=document.createElement('canvas');out.width=W;out.height=H;const ox=out.getContext('2d'),od=ox.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=y*W+x,f=255/Math.max(40,bgAt(x,y)),j=o*4;for(let c=0;c<3;c++){const v=Math.min(511,Math.round(R[o*3+c]*f*wb[c]*2));od.data[j+c]=LUT[v]}od.data[j+3]=255}
+ ox.putImageData(od,0,0);
+ const rc=document.createElement('canvas');rc.width=W;rc.height=H;const rx=rc.getContext('2d'),rd=rx.createImageData(W,H);for(let i=0;i<W*H;i++){rd.data[i*4]=R[i*3];rd.data[i*4+1]=R[i*3+1];rd.data[i*4+2]=R[i*3+2];rd.data[i*4+3]=255}rx.putImageData(rd,0,0);
+ const blob=await new Promise(res=>out.toBlob(res,'image/jpeg',.82)),rb=await new Promise(res=>rc.toBlob(res,'image/jpeg',.88));return{blob,rb,W,H};
+}
+function scanPdf(jpg,W,H){
+ const pw=595.28,ph=+(pw*H/W).toFixed(2),enc=s=>new TextEncoder().encode(s),parts=[],off=[];let len=0;const add=b=>{parts.push(b);len+=b.length};
+ add(enc('%PDF-1.4\n'));
+ const obj=(n,s)=>{off[n]=len;add(enc(`${n} 0 obj\n${s}\nendobj\n`))};
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+ off[4]=len;add(enc(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n`));add(jpg);add(enc('\nendstream\nendobj\n'));
+ const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+ const xr=len;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+ add(enc(x+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`));
+ const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out;
+}
+// PDF بأكتر من صفحة: P=[{jpg,W,H}]
+function scanPdfN(P){
+ const enc=s=>new TextEncoder().encode(s),parts=[],off=[];let len=0;const add=b=>{parts.push(b);len+=b.length};const n=P.length,N=3+n*3;
+ add(enc('%PDF-1.4\n'));const obj=(k,s)=>{off[k]=len;add(enc(`${k} 0 obj\n${s}\nendobj\n`))};
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${P.map((_,i)=>(3+i*3)+' 0 R').join(' ')}]/Count ${n}>>`);
+ P.forEach((p,i)=>{const a=3+i*3,pw=595.28,ph=+(pw*p.H/p.W).toFixed(2);obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im0 ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);
+  off[a+1]=len;add(enc(`${a+1} 0 obj\n<</Type/XObject/Subtype/Image/Width ${p.W}/Height ${p.H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>\nstream\n`));add(p.jpg);add(enc('\nendstream\nendobj\n'));
+  const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;obj(a+2,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`)});
+ const xr=len;let x=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+ add(enc(x+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`));
+ const out=new Uint8Array(len);let q=0;for(const b of parts){out.set(b,q);q+=b.length}return out;
+}
+// صورة زي ما هي → صفحة JPEG
+async function rawPg(f){const bm=await createImageBitmap(f),k=Math.min(1,2000/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);const bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.85));return{jpg:new Uint8Array(await bl.arrayBuffer()),W:cv.width,H:cv.height,rb:bl}}
+// كذا صورة (أو صفحة ورا صفحة من «➕ صفحة كمان») → ملف PDF واحد بكل الصفحات
+async function scanMulti(fl){
+ let F=[...(fl||[])];if(!F.length)return null;
+ if(F.length===1&&!isImgF(F[0]))return F[0];
+ if(F.some(f=>!isImgF(f))){toast('⚠ لو الفاتورة كذا صفحة اختار صور بس (ملف الـPDF بيترفع لوحده).',true);F=F.filter(isImgF);if(!F.length)return null}
+ const G=[];
+ while(F.length){const f=F.shift();let r=null;try{r=await scanFlow(f,{multi:true,n:G.length+1,left:F.length})}catch(e){r=f}if(!r)continue;if(r._more){F.push(...r._more);delete r._more}G.push(r)}
+ if(!G.length)return null;if(G.length===1)return G[0];
+ toast('⏳ جارٍ تجميع الصفحات في PDF واحد…',true);
+ const P=[];for(const g of G){if(g._pg)P.push(g._pg);else{try{P.push(await rawPg(g))}catch(e){}}}
+ if(!P.length)return G[0];
+ const nm=(G[0].name||'فاتورة').replace(/\.[^.]+$/,'')+'.pdf',pf=new File([scanPdfN(P)],nm,{type:'application/pdf'});
+ pf._reads=P.map((p,i)=>new File([p.rb||p.jpg],'p'+(i+1)+'.jpg',{type:'image/jpeg'}));toast(`✔ اتجمعوا ${P.length} صفحات في ملف واحد`,true);return pf;
+}
+function scanFlow(file,opt){opt=opt||{};return new Promise(async resolve=>{
+ let img;try{img=await scanLoad(file)}catch(e){return resolve(file)}
+ const det=scanDetect(img),q=det.q.map(p=>p.slice()),W0=img.naturalWidth,H0=img.naturalHeight;
+ const ov=document.createElement('div');ov.id='scanov';
+ ov.innerHTML=`<div class="scbox"><div class="sctop"><b>📄 قص الفاتورة${opt.multi?` — صفحة ${opt.n}${opt.left?` (فاضل ${opt.left})`:''}`:''}</b><small>${det.auto?'لقيت الورقة لوحدها ✔ — لو محتاج تظبط حرّك النقط على أركان الفاتورة':'حرّك النقط الأربعة على أركان الفاتورة'}</small></div><div class="scstage"><canvas></canvas><svg></svg>${[0,1,2,3].map(i=>`<i data-h="${i}"></i>`).join('')}</div><div class="scbtn"><button class="ok">✅ تمام، احفظها PDF</button>${opt.multi?'<label class="more">➕ صفحة كمان<input type="file" accept="image/*" multiple hidden></label>':''}<button class="raw">الصورة زي ما هي</button><button class="no">✖ إلغاء</button></div></div>`;
+ document.documentElement.appendChild(ov);
+ const stg=ov.querySelector('.scstage'),cv=ov.querySelector('canvas'),svg=ov.querySelector('svg'),hs=[...ov.querySelectorAll('[data-h]')];
+ const maxW=Math.min(window.innerWidth-24,900),maxH=window.innerHeight-250,k=Math.min(maxW/W0,maxH/H0,1),dw=Math.round(W0*k),dh=Math.round(H0*k);
+ cv.width=dw;cv.height=dh;cv.getContext('2d').drawImage(img,0,0,dw,dh);stg.style.width=dw+'px';stg.style.height=dh+'px';svg.setAttribute('width',dw);svg.setAttribute('height',dh);
+ const draw=()=>{hs.forEach((h,i)=>{h.style.left=(q[i][0]*k)+'px';h.style.top=(q[i][1]*k)+'px'});svg.innerHTML=`<polygon points="${q.map(([x,y])=>(x*k)+','+(y*k)).join(' ')}" fill="rgba(47,158,68,.18)" stroke="#2f9e44" stroke-width="3"/>`};draw();
+ let drag=-1;hs.forEach((h,i)=>h.addEventListener('pointerdown',e=>{drag=i;h.setPointerCapture(e.pointerId);e.preventDefault()}));
+ stg.addEventListener('pointermove',e=>{if(drag<0)return;const r=stg.getBoundingClientRect();q[drag]=[Math.min(W0,Math.max(0,(e.clientX-r.left)/k)),Math.min(H0,Math.max(0,(e.clientY-r.top)/k))];draw()});
+ const end=()=>{drag=-1};stg.addEventListener('pointerup',end);stg.addEventListener('pointercancel',end);
+ const close=v=>{ov.remove();URL.revokeObjectURL(img.src);resolve(v)};
+ ov.querySelector('.no').onclick=()=>close(null);ov.querySelector('.raw').onclick=()=>close(file);
+ const fin=async more=>{const b=ov.querySelector('.ok');b.disabled=true;b.textContent='⏳ جارٍ التجهيز…';let out=file;
+  try{const{blob,rb,W,H}=await scanProcess(img,q),jpg=new Uint8Array(await blob.arrayBuffer()),pdf=scanPdf(jpg,W,H);const nm=(file.name||'فاتورة').replace(/\.[^.]+$/,'')+'.pdf',pf=new File([pdf],nm,{type:'application/pdf'});if(rb)pf._read=new File([rb],nm.replace(/\.pdf$/,'.jpg'),{type:'image/jpeg'});pf._pg={jpg,W,H,rb:rb||blob};out=pf}
+  catch(e){}if(more&&more.length){try{out._more=more}catch(e){}}close(out)};
+ ov.querySelector('.ok').onclick=()=>fin();
+ const mi=ov.querySelector('.more input');if(mi)mi.onchange=()=>{const m=[...mi.files];if(m.length)fin(m)};
+})}
+
+
+const isImgF=f=>/^image\//.test(f.type||'')||(!f.type&&/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name||''));
+function toast(t){if(!t)return;let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=t;el.className=/تعذّر|لازم|حدد|مفيش|غير مسموح|مينفع|ناقص|خطأ|⚠/.test(t)?'warn':'';el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.display='none'},5000)}
 async function toPdf(f){if(!f||!/^image\//.test(f.type))return f;try{const p=await camJpeg(f);return new File([jpegsToPdf([p])],String(f.name||'صورة').replace(/\.[^.]+$/,'')+'.pdf',{type:'application/pdf'})}catch(e){return f}}
 function jpegsToPdf(pages){
  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
@@ -1097,25 +1258,19 @@ app.addEventListener('change',async e=>{
  if(i.dataset.ck!==undefined){const n=+i.dataset.ck;ana=i.checked?[...new Set([...ana,n])]:ana.filter(x=>x!==n);render();return}
  if(RO)return;
  const M=(br===ALL||!br)?null:mo(br,yr,mi);
- if(i.dataset.pur!==undefined){let f=i.files[0];i.value='';if(!f||!M)return;f=await toPdf(f);return purRead(f)}
+ if(i.dataset.pur!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const f=await scanMulti(fl);if(!f)return;return purRead(f)}
  if(i.dataset.itf!==undefined){if(RO)return;const[id,f]=i.dataset.itf.split(':'),it=IT(br).find(z=>z.id===id);if(!it)return;if(f==='u'){const u=i.value.trim();if(u){addUnitName(u);it.u=u}}else if(f==='n'){const n=i.value.trim();if(n)it.n=n}else it.p=i.value===''?0:+num(i.value);save();render();return}
- if(i.dataset.camp!==undefined){const f=i.files[0];i.value='';if(!f||!M)return;if(!SCAN||SCAN.mode!=='pur'||SCAN.M!==M)SCAN={mode:'pur',M,pages:[]};SCAN.busy=true;render();try{SCAN.pages.push(await camJpeg(f));msg=`📄 اتصورت صفحة ${SCAN.pages.length}. صوّر اللي بعدها، أو دوس «خلّصت».`}catch(e){msg='تعذّر تجهيز الصورة: '+((e&&e.message)||'')}SCAN.busy=false;render();return}
+ if(i.dataset.camp!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const f=await scanMulti(fl);if(!f)return;return purRead(f)}
  if(i.dataset.td!==undefined){if(!TRD)return;const[k,f]=i.dataset.td.split(':');if(k==='to'||k==='d')TRD[k]=i.value;else{const l=TRD.lines[+k];if(l){l[f]=i.value;if(f==='i')render()}}return}
  if(i.dataset.budf!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const d=M.days[+i.dataset.budf];if(!d)return;const pdf=fl.find(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name));if(pdf)return budRead(d,null,pdf);d._busy=true;render();const pages=[];try{for(const f of fl)pages.push(await camJpeg(f))}catch(e){delete d._busy;d._err='تعذّر تجهيز الصورة.';return render()}delete d._busy;return budRead(d,pages)}
  if(i.dataset.budcam!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const d=M.days[+i.dataset.budcam];if(!d)return;d._busy=true;render();const pages=[];try{for(const f of fl)pages.push(await camJpeg(f))}catch(e){delete d._busy;d._err='تعذّر تجهيز الصورة.';return render()}delete d._busy;return budRead(d,pages)}
  if(i.dataset.cat!==undefined){if(!M)return;const v=M.inv[+i.dataset.cat];if(!v)return;v.cat=i.value.trim();addCat(v.cat);save();render();return}
- if(i.dataset.att!==undefined){let f=i.files[0];i.value='';if(!f||!M)return;const v=M.inv[+i.dataset.att];if(!v)return;f=await toPdf(f);return attachInv(M,v,f)}
+ if(i.dataset.att!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const v=M.inv[+i.dataset.att];if(!v)return;const f=await scanMulti(fl);if(!f)return;return attachInv(M,v,f)}
  if(i.dataset.itx!==undefined){const f=i.files[0];i.value='';if(!f||RO)return;try{if(!window.XLSX)throw{message:'تعذّر تحميل مكتبة Excel.'};msg=itemsXl(XLSX.read(await f.arrayBuffer(),{type:'array'}))}catch(err){msg='⚠ تعذّرت قراءة الملف: '+((err&&err.message)||'')}save();render();return}
  if(i.dataset.itp!==undefined){let f=i.files[0];i.value='';if(!f||RO)return;f=await toPdf(f);return itemsPdf(f)}
- if(i.dataset.camnew!==undefined){const f=i.files[0];i.value='';if(!f||!M)return;M.inv.push({d:today()+'01',no:'',sup:'',t:'food',hi:true,tot:0,tax:0});save();SCAN={M,i:M.inv.length-1,pages:[],busy:true};render();try{SCAN.pages.push(await camJpeg(f));msg='📄 اتصورت صفحة 1. لو الفاتورة أكتر من صفحة صوّر اللي بعدها، أو دوس «خلّصت».'}catch(e){msg='تعذّر تجهيز الصورة: '+((e&&e.message)||'')}SCAN.busy=false;render();return}
- if(i.dataset.cam!==undefined){
-  const f=i.files[0];i.value='';if(!f||!M)return;const k=+i.dataset.cam;if(!M.inv[k])return;
-  if(!SCAN||SCAN.M!==M||SCAN.i!==k)SCAN={M,i:k,pages:[]};
-  SCAN.busy=true;render();
-  try{SCAN.pages.push(await camJpeg(f));msg=`📄 اتصورت صفحة ${SCAN.pages.length}. صوّر الصفحة اللي بعدها، أو دوس «خلّصت» علشان تترفع PDF.`}
-  catch(e){msg='تعذّر تجهيز الصورة: '+((e&&e.message)||'')}
-  SCAN.busy=false;render();return;
- }
+ if(i.dataset.camnew!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const f=await scanMulti(fl);if(!f)return;M.inv.push({d:today()+'01',no:'',sup:'',t:'food',hi:true,tot:0,tax:0});save();return attachInv(M,M.inv[M.inv.length-1],f)}
+ if(i.dataset.cam!==undefined){const fl=[...i.files];i.value='';if(!fl.length||!M)return;const v=M.inv[+i.dataset.cam];if(!v)return;const f=await scanMulti(fl);if(!f)return;return attachInv(M,v,f)}
+
 });
 
 /* ================= الاتصال بالسيرفر (Supabase) والأدوار ================= */
