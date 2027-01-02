@@ -21,8 +21,10 @@ const MODELS_EXP = [...new Set([Deno.env.get('GEMINI_MODEL'), 'gemini-flash-lite
 const MODELS_BUD = [...new Set(['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'])];
 const ATTEMPT_MS = 20_000;
 const MAX_B64 = 9_000_000; // حوالي 6.5 ميجابايت للملف الأصلي
-const DEADLINE_MS = 100_000; // حد Supabase 150 ثانية
+const DEADLINE_MS = 75_000; // حد Supabase 150 ثانية
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const within = <T>(p: Promise<T>, ms: number, what: string): Promise<T> => Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('اتأخر في: ' + what)), ms))]);
+let STAGE = '';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -34,14 +36,22 @@ Deno.serve(async (req) => {
     const key = Deno.env.get('GEMINI_API_KEY') || (alt && alt.trim().startsWith('AIza') ? alt.trim() : undefined);
     if (!key) return json({ error: 'مفتاح Gemini مش متسجل على السيرفر (GEMINI_API_KEY).' }, 500);
 
+    const T0 = Date.now();
+    console.log('stage start', key ? 'key:' + key.slice(0, 4) + '…(' + key.length + ')' : 'nokey', Deno.env.get('GEMINI_API_KEY') ? 'G' : '-', Deno.env.get('ANTHROPIC_API_KEY') ? 'A' : '-');
     const caller = createClient(url, anon, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
-    const { data: u } = await caller.auth.getUser();
+    STAGE = 'التحقق من المستخدم';
+    const { data: u } = await within(caller.auth.getUser(), 15_000, STAGE);
     if (!u?.user) return json({ error: 'غير مصرّح' }, 401);
-    const { data: role } = await caller.rpc('my_role');
+    console.log('stage user', Date.now() - T0);
+    STAGE = 'التحقق من الصلاحية';
+    const { data: role } = await within(caller.rpc('my_role') as unknown as Promise<{ data: unknown }>, 15_000, STAGE);
+    console.log('stage role', role, Date.now() - T0);
     const allowed = ['admin', 'manager'].includes(role as string);
     if (!allowed) return json({ error: 'غير مسموح لك بقراءة الفواتير' }, 403);
 
-    const { kind, mime, data, files } = await req.json();
+    STAGE = 'استلام الملف';
+    const { kind, mime, data, files } = await within(req.json(), 20_000, STAGE);
+    STAGE = 'Gemini';
     if (!PROMPT[kind]) return json({ error: 'نوع غير معروف' }, 400);
     // ملف واحد (mime + data) أو كذا ملف (files: [{mime, data}]) يتقروا مع بعض كمستند واحد
     const list: { mime: string; data: string }[] = Array.isArray(files) ? files.slice(0, 10) : [{ mime, data }];
@@ -50,6 +60,7 @@ Deno.serve(async (req) => {
     if (list.some((x) => !/^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.test(String(x.mime)))) return json({ error: 'نوع الملف مش مدعوم. ارفع صور أو PDF.' }, 400);
     const multi = list.length > 1 ? `\nملحوظة: الملفات المرفقة (${list.length}) كلها صفحات مستند واحد بالترتيب، فاقرأها مع بعض.` : '';
 
+    console.log('stage body', kind, list.length, Date.now() - T0);
     const body = {
       contents: [{ role: 'user', parts: [...list.map((x) => ({ inline_data: { mime_type: x.mime, data: x.data } })), { text: PROMPT[kind] + multi }] }],
       generationConfig: { temperature: 0, responseMimeType: 'application/json' } as Record<string, unknown>,
@@ -67,17 +78,18 @@ Deno.serve(async (req) => {
         const ac = new AbortController();
         const tm = setTimeout(() => ac.abort(), Math.min(model.includes('lite') ? ATTEMPT_MS : 35_000, left - 5_000));
         const ta = Date.now();
+        console.log('stage fetch', model, Date.now() - T0);
         let st = 0, t = '';
         try {
-          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          const r = await within(fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify({ ...body, generationConfig: gc }),
             signal: ac.signal,
-          });
-          st = r.status; t = await r.text();
+          }), 45_000, 'الاتصال بـ Gemini');
+          st = r.status; t = await within(r.text(), 30_000, 'قراءة رد Gemini');
         } catch (e) {
-          if ((e as Error).name !== 'AbortError') throw e;
+          if ((e as Error).name !== 'AbortError' && !String((e as Error).message).startsWith('اتأخر')) throw e;
           st = -1;
         } finally { clearTimeout(tm); }
         seen.push(`${model}:${st === -1 ? 'timeout' : st}:${Math.round((Date.now() - ta) / 1000)}s`);
@@ -101,10 +113,10 @@ Deno.serve(async (req) => {
       }
     }
     console.log('read-invoice attempts', seen.join(' | '));
-    if (busy) return json({ error: 'خدمة Gemini عليها ضغط دلوقتي. جرّب تاني بعد دقايق.' }, 503);
+    if (busy) return json({ error: 'Gemini ما ردّش في الوقت (' + seen.join('، ') + '). جرّب تاني.' }, 503);
     if (quota) return json({ error: 'الحد المجاني لقراءة الفواتير خلص مؤقتاً. جرّب بعد شوية أو بكرة، أو اكتب الفاتورة يدوي.' }, 429);
     return json({ error: 'تعذّرت قراءة الفاتورة (' + seen.join('، ') + ').' }, 502);
   } catch (e) {
-    return json({ error: String((e as Error).message ?? e) }, 500);
+    return json({ error: String((e as Error).message ?? e) + (STAGE ? ' [' + STAGE + ']' : '') }, 500);
   }
 });
